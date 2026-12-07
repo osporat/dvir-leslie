@@ -1,24 +1,24 @@
 <!doctype html>
-<html lang="he" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>ניהול הזמנות · דביר ולסלי</title>
-<meta name="claude:search" content="A guest-tracking control panel for sending wedding save-the-date invitations by email and WhatsApp. Shows each guest's status (not sent, sent, opened, watched partly, watched to the end) with progress bars, summary counters and filters, in cream, sage and gold like the invitation.">
+<title>Invitations · Dvir &amp; Leslie</title>
+<meta name="claude:search" content="A guest-tracking control panel for sending wedding save-the-date invitations by email and WhatsApp. Upload a guest list from Excel, see each guest's status (not sent, sent, opened, watched partly, watched to the end) with progress bars, counters and filters by side and group. English with a Hebrew switch, in cream, sage and gold like the invitation.">
 <link href="https://fonts.googleapis.com/css2?family=Cardo:ital,wght@0,400;0,700;1,400&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-  /* VOICE calm, warm, practical · IDEA the guest book on the table beside the envelope · PICTURE the six status counters + guest list
-     COLOUR cream paper, sage linen band, antique gold · TYPE Cardo for titles (as on the invitation), Assistant for Hebrew text · LAYOUT one column, cards stack on phone */
-  :root { color-scheme:light; --gold:#a9843a; --gold2:#c9a65c; --ink:#3f3524; --soft:#8a7a5a; --paper:#fbf8f1; --bg:#f3eee2; --line:#e6dcc5; --sage:#8e9c87 }
+  /* VOICE calm, warm, practical · IDEA the guest book beside the envelope · PICTURE six status counters + the guest list
+     COLOUR cream paper, sage band, antique gold · TYPE Cardo titles as on the invitation, Assistant text (Latin + Hebrew) · LAYOUT one column, cards stack on phone */
+  :root { color-scheme:light; --gold:#a9843a; --gold2:#c9a65c; --ink:#3f3524; --soft:#857553; --paper:#fbf8f1; --bg:#f3eee2; --line:#e6dcc5; --sage:#8e9c87 }
   * { box-sizing:border-box; min-width:0 }
   body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 'Assistant', Arial, sans-serif }
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-  button, input, textarea { font:inherit }
-  .btn { border:1px solid var(--gold2); background:var(--paper); color:#7a5c1e; padding:9px 14px; min-height:40px; border-radius:8px; cursor:pointer; font-weight:600 }
-  .btn:hover { background:#fff } .btn:focus-visible, input:focus-visible, textarea:focus-visible { outline:2px solid var(--gold); outline-offset:2px }
+  button, input, textarea, select { font:inherit }
+  .btn { border:1px solid var(--gold2); background:var(--paper); color:#7a5c1e; padding:9px 14px; min-height:40px; border-radius:8px; cursor:pointer; font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:6px }
+  .btn:hover { background:#fff } .btn:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline:2px solid var(--gold); outline-offset:2px }
   .btn.gold { background:var(--gold); border-color:var(--gold); color:#fff } .btn.gold:hover { background:#98742f }
-  .btn.wa { background:#25a244; border-color:#25a244; color:#fff; text-decoration:none; display:inline-flex; align-items:center }
+  .btn.wa { background:#25a244; border-color:#25a244; color:#fff }
   .btn.sm { padding:6px 10px; min-height:34px; font-size:13px }
   .muted { color:var(--soft); font-size:13px }
 </style>
@@ -26,31 +26,34 @@
 <body>
 
 <style>
-  .top { background:var(--sage); color:#fff; padding:22px max(4vw,16px) 64px; position:relative }
+  .top { background:var(--sage); color:#fff; padding:22px max(4vw,16px) 64px }
   .top .in { max-width:1100px; margin:auto; display:flex; align-items:center; gap:14px; flex-wrap:wrap }
   .top img { width:54px; height:54px; filter:drop-shadow(0 3px 5px rgba(40,30,10,.35)) }
   .top h1 { font:italic 400 clamp(24px,4vw,34px)/1.1 'Cardo', Georgia, serif; margin:0 }
-  .top p { margin:2px 0 0; opacity:.9; font-size:14px }
+  .top p { margin:2px 0 0; opacity:.92; font-size:14px }
   .top .sp { flex:1 }
   .top .btn { background:rgba(255,255,255,.14); border-color:rgba(255,255,255,.5); color:#fff }
+  .lang { display:inline-flex; border:1px solid rgba(255,255,255,.55); border-radius:8px; overflow:hidden }
+  .lang button { background:transparent; border:0; color:#fff; padding:8px 12px; cursor:pointer; font-weight:700 }
+  .lang button.on { background:#fff; color:var(--sage) }
   .demo { background:#fff6dd; color:#7a5c1e; border:1px solid var(--gold2); border-radius:8px; padding:6px 10px; font-size:13px }
 </style>
 <header class="top"><div class="in">
   <img src="seal.png" alt="">
-  <div><h1>Dvir &amp; Leslie · Save the Date</h1><p id="sender">לוח בקרה לשליחת ההזמנות</p></div>
+  <div><h1>Dvir &amp; Leslie · Save the Date</h1><p id="sender" data-t="sub">Invitation control panel</p></div>
   <span class="sp"></span>
-  <span class="demo" id="demoTag" hidden>תצוגה לדוגמה · אורחים מומצאים</span>
-  <button class="btn" id="refresh">רענון</button>
-  <button class="btn" id="export">ייצוא CSV</button>
-  <button class="btn" id="logout">יציאה</button>
+  <span class="demo" id="demoTag" hidden data-t="demo">Preview · made-up guests</span>
+  <span class="lang"><button data-l="en">EN</button><button data-l="he">עב</button></span>
+  <button class="btn" id="refresh" data-t="refresh">Refresh</button>
+  <button class="btn" id="export" data-t="export">Export</button>
+  <button class="btn" id="logout" data-t="logout">Log out</button>
 </div></header>
 
 <style>
-  main { max-width:1100px; margin:-44px auto 40px; padding:0 max(4vw,16px); position:relative }
+  main { max-width:1100px; margin:-44px auto 40px; padding:0 max(4vw,16px) }
   .stats { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:10px }
   @media (max-width:860px){ .stats { grid-template-columns:repeat(3,minmax(0,1fr)) } }
-  .stat { background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:12px 14px 10px; cursor:pointer; text-align:right;
-          box-shadow:0 6px 18px rgba(60,50,20,.08); transition:transform .15s }
+  .stat { background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:12px 14px 10px; cursor:pointer; text-align:start; box-shadow:0 6px 18px rgba(60,50,20,.08); transition:transform .15s }
   .stat:hover { transform:translateY(-2px) }
   .stat b { display:block; font:700 clamp(26px,4vw,34px)/1 'Cardo', Georgia, serif }
   .stat span { font-size:13px; color:var(--soft) }
@@ -71,57 +74,76 @@
   @media (max-width:760px){ .tools { grid-template-columns:1fr } }
   details.panel { background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:0 14px }
   details.panel summary { cursor:pointer; padding:14px 0; font-weight:700; list-style:none; display:flex; justify-content:space-between }
+  details.panel summary::-webkit-details-marker { display:none }
   details.panel summary::after { content:"＋"; color:var(--gold) } details[open].panel summary::after { content:"－" }
   details.panel .body { padding-bottom:14px }
-  textarea, input[type=text], input[type=password], input[type=email] { width:100%; padding:10px; border:1px solid var(--line); border-radius:8px; background:#fff; font-size:16px }
-  textarea { min-height:96px; resize:vertical }
+  textarea, input[type=text], input[type=password], input[type=email], input[type=number], select { width:100%; padding:10px; border:1px solid var(--line); border-radius:8px; background:#fff; font-size:16px }
+  textarea { min-height:90px; resize:vertical }
   label { display:block; margin:10px 0 4px; font-size:13px; color:var(--soft) }
+  .drop { border:2px dashed var(--gold2); border-radius:10px; padding:16px; text-align:center; background:#fffdf7; cursor:pointer }
+  .drop.over { background:#fff3d6 }
+  .tabs { display:flex; gap:6px; margin:4px 0 2px } .tabs button { border:1px solid var(--line); background:#fff; border-radius:6px; padding:5px 10px; cursor:pointer } .tabs button.on { background:var(--gold); color:#fff; border-color:var(--gold) }
   .send { background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:16px; display:flex; gap:8px; flex-wrap:wrap; align-items:center }
+  table.pre { width:100%; border-collapse:collapse; font-size:13px; margin-top:10px } table.pre td, table.pre th { border-bottom:1px solid var(--line); padding:4px 6px; text-align:start }
 </style>
   <section class="tools">
-    <details class="panel" open><summary>הוספת אורחים</summary><div class="body">
-      <p class="muted" style="margin:0">שורה לכל אורח: <b>שם, אימייל, טלפון</b>. אפשר להדביק ישר מאקסל. טלפון עם קידומת מדינה, למשל ‎+1 416…‎ או ‎+972 5…‎</p>
-      <textarea id="bulk" placeholder="Sarah Cohen, sarah@gmail.com, +1 416 555 1234&#10;דודה רחל, , +972 52 123 4567"></textarea>
-      <p style="margin:8px 0 0"><button class="btn gold" id="addBtn">הוספה לרשימה</button> <span class="muted" id="addMsg"></span></p>
+    <details class="panel" open><summary data-t="addTitle">Add guests</summary><div class="body">
+      <div class="drop" id="drop"><b data-t="upload">Upload an Excel file</b><div class="muted" data-t="uploadHint">Drag the file here, or click to choose (.xlsx or .csv)</div>
+        <input type="file" id="file" accept=".xlsx,.xls,.csv" hidden></div>
+      <p class="muted" style="margin:8px 0 0"><span data-t="colsHint">Columns:</span> <b>Name, Invitation name, Email, Phone, Language, Side, Group, Guests, Notes</b>.
+        <a href="#" id="tmpl" data-t="template">Download the template</a></p>
+      <div id="preview"></div>
+      <label data-t="orPaste">Or paste rows (Name, Email, Phone):</label>
+      <textarea id="bulk" placeholder="Cohen Family, cohen@gmail.com, +1 416 555 1234"></textarea>
+      <p style="margin:8px 0 0"><button class="btn gold" id="addBtn" data-t="addBtn">Add to list</button> <span class="muted" id="addMsg"></span></p>
     </div></details>
-    <details class="panel"><summary>נוסחי ההודעות</summary><div class="body">
-      <p class="muted" style="margin:0">‎{name}‎ יוחלף בשם של כל אורח. בוואטסאפ ‎{link}‎ יוחלף בקישור האישי שלו.</p>
-      <label for="subj">נושא המייל</label><input type="text" id="subj" dir="ltr">
-      <label for="emsg">טקסט המייל</label><textarea id="emsg" dir="ltr"></textarea>
-      <label for="wmsg">הודעת וואטסאפ</label><textarea id="wmsg" dir="ltr"></textarea>
+    <details class="panel"><summary data-t="msgTitle">Message wording</summary><div class="body">
+      <p class="muted" style="margin:0" data-t="msgHint">{name} is replaced with each guest's invitation name. In WhatsApp, {link} is replaced with their personal link. Guests marked HE get the Hebrew wording.</p>
+      <div class="tabs"><button data-ml="en" class="on">English</button><button data-ml="he">עברית</button></div>
+      <div id="ml-en">
+        <label data-t="subj">Email subject</label><input type="text" id="subj" dir="ltr">
+        <label data-t="emsg">Email text</label><textarea id="emsg" dir="ltr"></textarea>
+        <label data-t="wmsg">WhatsApp message</label><textarea id="wmsg" dir="ltr"></textarea>
+      </div>
+      <div id="ml-he" hidden>
+        <label data-t="subj">Email subject</label><input type="text" id="subj_he" dir="rtl">
+        <label data-t="emsg">Email text</label><textarea id="emsg_he" dir="rtl"></textarea>
+        <label data-t="wmsg">WhatsApp message</label><textarea id="wmsg_he" dir="rtl"></textarea>
+      </div>
     </div></details>
   </section>
   <section class="send">
-    <button class="btn gold" id="sendUnsent">✉ שליחת מייל לכל מי שעוד לא קיבל</button>
-    <button class="btn" id="sendSel">שליחה למסומנים</button>
-    <button class="btn" id="testMe">מייל ניסיון לעצמי</button>
+    <button class="btn gold" id="sendUnsent" data-t="sendUnsent">✉ Email everyone not yet sent</button>
+    <button class="btn" id="sendSel" data-t="sendSel">Email selected</button>
+    <button class="btn" id="testMe" data-t="testMe">Send me a test</button>
     <span class="muted" id="sendMsg"></span>
   </section>
 
 <style>
-  .listhead { display:flex; align-items:center; gap:10px; margin:0 0 8px; flex-wrap:wrap }
+  .listhead { display:flex; align-items:center; gap:8px; margin:0 0 8px; flex-wrap:wrap }
   .listhead h2 { font:italic 400 24px 'Cardo', Georgia, serif; margin:0 }
-  .search { flex:1; max-width:280px }
+  .listhead input[type=text], .listhead select { width:auto; flex:1; max-width:220px; padding:8px }
   .guests { display:grid; gap:8px }
   .g { background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:12px 14px; display:grid;
-       grid-template-columns:auto minmax(0,1.3fr) minmax(0,1.6fr) minmax(0,1.4fr) auto; gap:12px; align-items:center }
+       grid-template-columns:auto minmax(0,1.4fr) minmax(0,1.5fr) minmax(0,1.3fr) auto; gap:12px; align-items:center }
   .g input[type=checkbox] { width:20px; height:20px; accent-color:var(--gold) }
-  .g .nm { font-weight:700; font-size:16px } .g .ct { font-size:13px; color:var(--soft); direction:ltr; text-align:right; overflow-wrap:anywhere }
+  .g .nm { font-weight:700; font-size:16px } .g .dear { font-size:13px; font-style:italic; color:var(--gold) }
+  .g .ct { font-size:13px; color:var(--soft); overflow-wrap:anywhere }
+  .chips { display:flex; gap:4px; flex-wrap:wrap; margin-top:3px } .chip { font-size:11px; border:1px solid var(--line); background:#fff; border-radius:10px; padding:1px 7px; color:var(--soft) }
   .badge { display:inline-block; padding:3px 10px; border-radius:20px; font-size:13px; font-weight:600; background:var(--bgc); color:var(--fg) }
   .prog { height:6px; border-radius:4px; background:#eee6d4; margin-top:6px; max-width:180px } .prog i { display:block; height:100%; border-radius:4px; background:var(--gold) }
   .when { font-size:12px; color:var(--soft); margin-top:3px }
   .acts { display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end }
-  @media (max-width:760px){
-    .g { grid-template-columns:auto minmax(0,1fr); }
-    .g .st, .g .sent, .g .acts { grid-column:2 } .acts { justify-content:flex-start }
-  }
+  @media (max-width:760px){ .g { grid-template-columns:auto minmax(0,1fr) } .g .st, .g .sent, .g .acts { grid-column:2 } .acts { justify-content:flex-start } }
   .empty { text-align:center; padding:30px; color:var(--soft); background:var(--paper); border:1px dashed var(--line); border-radius:12px }
 </style>
   <section>
-    <div class="listhead"><h2>האורחים</h2><input class="search" type="text" id="q" placeholder="חיפוש שם…">
-      <label style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="all"> סימון הכול</label></div>
+    <div class="listhead"><h2 data-t="guests">Guests</h2>
+      <input type="text" id="q" data-tp="search" placeholder="Search name…">
+      <select id="fSide"></select><select id="fGrp"></select>
+      <label style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="all"> <span data-t="selAll">Select all</span></label></div>
     <div class="guests" id="rows"></div>
-    <p class="muted">מתרענן כל 30 שניות. "צפה עד הסוף" = הסרטון הגיע לסיומו.</p>
+    <p class="muted" data-t="foot">Refreshes every 30 seconds. "Watched to the end" means the video reached its last frame.</p>
   </section>
 </main>
 
@@ -130,46 +152,89 @@
   #login .box { background:var(--paper); width:min(360px,88vw); padding:56px 26px 26px; text-align:center; position:relative; box-shadow:0 18px 50px rgba(30,40,20,.3) }
   #login img { position:absolute; top:0; left:50%; width:84px; transform:translate(-50%,-50%) }
   #login h2 { font:italic 400 26px 'Cardo', Georgia, serif; margin:0 0 6px; color:var(--gold) }
-  .modal { position:fixed; inset:0; background:rgba(40,35,20,.45); display:none; place-items:center; z-index:30 }
-  .modal.on { display:grid } .modal .box { background:var(--paper); width:min(420px,92vw); border-radius:14px; padding:20px }
+  .modal { position:fixed; inset:0; background:rgba(40,35,20,.45); display:none; place-items:center; z-index:30; padding:12px }
+  .modal.on { display:grid } .modal .box { background:var(--paper); width:min(460px,96vw); max-height:92vh; overflow:auto; border-radius:14px; padding:20px }
   .modal h3 { margin:0 0 6px; font:italic 400 22px 'Cardo', Georgia, serif }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:0 10px }
   .toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:10px 16px; border-radius:8px; display:none; z-index:40 }
 </style>
 <div id="login"><div class="box">
   <img src="seal.png" alt="">
-  <h2>ניהול ההזמנות</h2>
-  <p class="muted">סיסמת הניהול (ADMIN_KEY)</p>
-  <input type="password" id="key" placeholder="סיסמה" dir="ltr">
-  <p><button class="btn gold" id="loginBtn" style="width:100%">כניסה</button></p>
+  <h2 data-t="loginTitle">Invitations</h2>
+  <p class="muted" data-t="loginHint">Control panel password (ADMIN_KEY)</p>
+  <input type="password" id="key" data-tp="pw" placeholder="Password">
+  <p><button class="btn gold" id="loginBtn" style="width:100%;justify-content:center" data-t="login">Log in</button></p>
   <p id="loginErr" style="color:#b33;min-height:1.2em;margin:0"></p>
 </div></div>
 
 <div class="modal" id="modal"><div class="box">
   <h3 id="mTitle"></h3><div id="mBody"></div>
-  <p style="display:flex;gap:8px;justify-content:flex-start;margin:16px 0 0"><button class="btn gold" id="mOk">אישור</button><button class="btn" id="mCancel">ביטול</button></p>
+  <p style="display:flex;gap:8px;margin:16px 0 0"><button class="btn gold" id="mOk" data-t="ok">OK</button><button class="btn" id="mCancel" data-t="cancel">Cancel</button></p>
 </div></div>
 <div class="toast" id="toast"></div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 {
 const DEMO = false;   // preview build: sample guests kept in this page only
 const API = 'https://nvsqucwaytowigxejboj.supabase.co/functions/v1/admin';
-const SITE = DEMO ? 'https://invite.example/dvir-leslie' : location.href.replace(/admin\.html.*$/, '').replace(/\/$/, '');
+const SITE = DEMO ? 'https://dvirandleslie.startplanit.ca' : location.href.replace(/admin\.html.*$/, '').replace(/\/$/, '');
 const $ = (id) => document.getElementById(id);
 const store = { get(k, d) { try { return localStorage.getItem(k) ?? d } catch (e) { return d } }, set(k, v) { try { localStorage.setItem(k, v) } catch (e) {} } };
-let KEY = DEMO ? 'demo' : store.get('stdKey', ''), guests = [], filter = 'all', timer = null;
+let KEY = DEMO ? 'demo' : store.get('stdKey', ''), guests = [], filter = 'all', timer = null, staged = [];
+let L = store.get('std_ui', 'en');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
-const fmt = (d) => d ? new Date(d).toLocaleString('he-IL', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) : '';
+const fmt = (d) => d ? new Date(d).toLocaleString(L === 'he' ? 'he-IL' : 'en-CA', { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' }) : '';
 const link = (g) => `${SITE}/?t=${g.token}`;
+const who = (g) => g.invite_name || g.name;
 const toast = (m) => { const e = $('toast'); e.textContent = m; e.style.display = 'block'; clearTimeout(e._t); e._t = setTimeout(() => e.style.display = 'none', 3200) };
 
-const ST = {
-  none: ['עוד לא נשלח', '#cfc6b2', '#efeadf', '#7b725f'],
-  sent: ['נשלח · לא נפתח', '#d9a441', '#fbefd6', '#8a5f10'],
-  open: ['פתח · לא ניגן', '#6f97c7', '#e3edf8', '#2c5a8f'],
-  play: ['צפה חלקית', '#a07cc9', '#efe6f8', '#5f3a8c'],
-  done: ['צפה עד הסוף ✓', '#5f9e6e', '#e1f1e4', '#24703a'],
+/* ---------- words ---------- */
+const T = {
+  en: { sub:'Invitation control panel', demo:'Preview · made-up guests', refresh:'Refresh', export:'Export', logout:'Log out',
+    all:'All guests', none:'Not sent yet', sent:'Sent · not opened', open:'Opened · not played', play:'Watched part', done:'Watched to the end ✓',
+    addTitle:'Add guests', upload:'Upload an Excel file', uploadHint:'Drag the file here, or click to choose (.xlsx or .csv)', colsHint:'Columns:', template:'Download the template',
+    orPaste:'Or paste rows (Name, Email, Phone):', addBtn:'Add to list', msgTitle:'Message wording',
+    msgHint:"{name} is replaced with each guest's invitation name. In WhatsApp, {link} is replaced with their personal link. Guests marked HE get the Hebrew wording.",
+    subj:'Email subject', emsg:'Email text', wmsg:'WhatsApp message', sendUnsent:'✉ Email everyone not yet sent', sendSel:'Email selected', testMe:'Send me a test',
+    guests:'Guests', search:'Search name…', selAll:'Select all', foot:'Refreshes every 30 seconds. "Watched to the end" means the video reached its last frame.',
+    loginTitle:'Invitations', loginHint:'Control panel password (ADMIN_KEY)', pw:'Password', login:'Log in', ok:'OK', cancel:'Cancel',
+    allSides:'All sides', allGroups:'All groups', bride:'Bride', groom:'Groom', people:'people', from:'Emails go out from ', noSender:'⚠️ Email sending is not set up yet',
+    emailed:'✉ Email', wa:'WhatsApp', notSent:'Not sent yet', mailErr:'Email failed', opened:(n) => `Opened ${n} ${n > 1 ? 'times' : 'time'} · last `,
+    linkBtn:'Link', edit:'Edit', copied:(n) => `${n}'s link copied`, editTitle:'Edit guest', delTitle:'Remove guest', delAsk:(n) => `Remove <b>${n}</b> from the list?`,
+    f_name:'Name (for you)', f_invite:'Invitation name (after "Dear")', f_email:'Email', f_phone:'Phone, with country code', f_lang:'Language', f_side:'Side', f_grp:'Group', f_party:'Guests', f_note:'Notes',
+    sendTitle:'Send emails', sendAsk:(n) => `Email the invitation to <b>${n}</b> guests?`, sending:'Sending…', sentN:(a,b) => `Sent ${a}` + (b ? ` · ${b} failed` : ''),
+    noEmails:'No email addresses to send to', testTitle:'Test email', testAsk:'Which address should get the test?', added:(n) => `Added ${n}`,
+    found:(n) => `${n} guests found in the file. Check the first rows, then add them.`, importBtn:(n) => `Add ${n} guests`, noRows:'No guests found. Is there a "Name" column?',
+    empty:'No guests yet. Add them above ↑', emptyF:'No guests match this filter', wrongPw:'Wrong password', test:'Test' },
+  he: { sub:'לוח בקרה לשליחת ההזמנות', demo:'תצוגה לדוגמה · אורחים מומצאים', refresh:'רענון', export:'ייצוא', logout:'יציאה',
+    all:'כל האורחים', none:'עוד לא נשלח', sent:'נשלח · לא נפתח', open:'פתח · לא ניגן', play:'צפה חלקית', done:'צפה עד הסוף ✓',
+    addTitle:'הוספת אורחים', upload:'העלאת קובץ אקסל', uploadHint:'גררי את הקובץ לכאן, או לחצי לבחירה (‎.xlsx או ‎.csv)', colsHint:'עמודות:', template:'הורדת תבנית',
+    orPaste:'או הדבקת שורות (שם, אימייל, טלפון):', addBtn:'הוספה לרשימה', msgTitle:'נוסחי ההודעות',
+    msgHint:'‎{name}‎ יוחלף בשם ההזמנה של כל אורח. בוואטסאפ ‎{link}‎ יוחלף בקישור האישי. אורחים שמסומנים HE מקבלים את הנוסח בעברית.',
+    subj:'נושא המייל', emsg:'טקסט המייל', wmsg:'הודעת וואטסאפ', sendUnsent:'✉ שליחת מייל לכל מי שעוד לא קיבל', sendSel:'שליחה למסומנים', testMe:'מייל ניסיון לעצמי',
+    guests:'האורחים', search:'חיפוש שם…', selAll:'סימון הכול', foot:'מתרענן כל 30 שניות. "צפה עד הסוף" = הסרטון הגיע לסיומו.',
+    loginTitle:'ניהול ההזמנות', loginHint:'סיסמת הניהול (ADMIN_KEY)', pw:'סיסמה', login:'כניסה', ok:'אישור', cancel:'ביטול',
+    allSides:'כל הצדדים', allGroups:'כל הקבוצות', bride:'כלה', groom:'חתן', people:'אנשים', from:'מיילים נשלחים מ־', noSender:'⚠️ שליחת מיילים עוד לא הוגדרה',
+    emailed:'✉ מייל', wa:'וואטסאפ', notSent:'עוד לא נשלח', mailErr:'שגיאה בשליחת המייל', opened:(n) => `נפתח ${n} ${n > 1 ? 'פעמים' : 'פעם'} · לאחרונה `,
+    linkBtn:'קישור', edit:'עריכה', copied:(n) => `הקישור של ${n} הועתק`, editTitle:'עריכת אורח', delTitle:'מחיקת אורח', delAsk:(n) => `למחוק את <b>${n}</b> מהרשימה?`,
+    f_name:'שם (בשבילך)', f_invite:'שם בהזמנה (אחרי Dear)', f_email:'אימייל', f_phone:'טלפון, עם קידומת מדינה', f_lang:'שפה', f_side:'צד', f_grp:'קבוצה', f_party:'מספר אורחים', f_note:'הערות',
+    sendTitle:'שליחת מיילים', sendAsk:(n) => `לשלוח את ההזמנה במייל ל־<b>${n}</b> אורחים?`, sending:'שולח…', sentN:(a,b) => `נשלחו ${a}` + (b ? ` · ${b} נכשלו` : ''),
+    noEmails:'אין כתובות מייל לשליחה', testTitle:'מייל ניסיון', testAsk:'לאיזו כתובת לשלוח?', added:(n) => `נוספו ${n}`,
+    found:(n) => `נמצאו ${n} אורחים בקובץ. בדקי את השורות הראשונות ואז הוסיפי.`, importBtn:(n) => `הוספת ${n} אורחים`, noRows:'לא נמצאו אורחים. יש עמודת "Name"?',
+    empty:'עוד אין אורחים. הוסיפי אותם למעלה ↑', emptyF:'אין אורחים בסינון הזה', wrongPw:'סיסמה שגויה', test:'ניסיון' }
 };
+const t = (k, ...a) => { const v = T[L][k] ?? T.en[k]; return typeof v === 'function' ? v(...a) : v };
+function applyLang() {
+  document.documentElement.lang = L; document.documentElement.dir = L === 'he' ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-t]').forEach(e => { if (e.id === 'sender' && senderText) return; e.textContent = t(e.dataset.t) });
+  document.querySelectorAll('[data-tp]').forEach(e => e.placeholder = t(e.dataset.tp));
+  document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === L));
+  if (guests.length || !$('login').offsetParent) render();
+}
+document.querySelectorAll('.lang button').forEach(b => b.onclick = () => { L = b.dataset.l; store.set('std_ui', L); applyLang(); setSender(); });
+
+const ST = { none:['#cfc6b2','#efeadf','#7b725f'], sent:['#d9a441','#fbefd6','#8a5f10'], open:['#6f97c7','#e3edf8','#2c5a8f'], play:['#a07cc9','#efe6f8','#5f3a8c'], done:['#5f9e6e','#e1f1e4','#24703a'] };
 function status(g) {
   if (g.completed_at) return 'done';
   if (g.play_started_at) return 'play';
@@ -178,34 +243,42 @@ function status(g) {
   return 'none';
 }
 
+/* ---------- message wording ---------- */
 const defaults = {
   subj: 'Save the Date – Dvir & Leslie',
   emsg: 'Dear {name},\n\nWith joy in our hearts, we would love for you to save the date for our wedding.\nPress play below to open your invitation.\n\nDvir & Leslie',
-  wmsg: 'Dear {name} 💛\nDvir & Leslie are getting married! Please save the date – open your personal invitation (with sound 🎶):\n{link}'
+  wmsg: 'Dear {name} 💛\nDvir & Leslie are getting married! Please save the date – open your personal invitation (with sound 🎶):\n{link}',
+  subj_he: 'שמרו את התאריך – דביר ולסלי',
+  emsg_he: '{name} היקרים,\n\nבשמחה גדולה אנחנו מבקשים שתשמרו את התאריך לחתונה שלנו.\nלחצו על התמונה כדי לפתוח את ההזמנה.\n\nדביר ולסלי',
+  wmsg_he: '{name} היקרים 💛\nדביר ולסלי מתחתנים! שמרו את התאריך – ההזמנה האישית שלכם (עם סאונד 🎶):\n{link}'
 };
-for (const k of ['subj','emsg','wmsg']) { $(k).value = store.get('std_' + k, defaults[k]); $(k).oninput = () => store.set('std_' + k, $(k).value); }
+for (const k of Object.keys(defaults)) { $(k).value = store.get('std_' + k, defaults[k]); $(k).oninput = () => store.set('std_' + k, $(k).value); }
+document.querySelectorAll('[data-ml]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('[data-ml]').forEach(x => x.classList.toggle('on', x === b));
+  $('ml-en').hidden = b.dataset.ml !== 'en'; $('ml-he').hidden = b.dataset.ml !== 'he';
+});
 
 /* ---------- sample guests for the preview ---------- */
 function demoData() {
   const now = Date.now(), h = (x) => new Date(now - x * 3600e3).toISOString();
   const rows = [
-    ['Sarah Cohen','sarah.cohen@example.com','+1 416 555 0134', { email_sent_at:h(30), first_open_at:h(29), play_started_at:h(29), completed_at:h(29), max_progress:1, open_count:2 }],
-    ['דודה רחל','', '+972 52 555 0187', { wa_sent_at:h(26), first_open_at:h(25), play_started_at:h(25), completed_at:h(25), max_progress:1, open_count:3 }],
-    ['Daniel & Maya Levi','levi.family@example.com','+1 647 555 0190', { email_sent_at:h(30), first_open_at:h(12), play_started_at:h(12), max_progress:.6, open_count:1 }],
-    ['Noa Ben-David','noa.bd@example.com','', { email_sent_at:h(30), first_open_at:h(5), open_count:1 }],
-    ['Michael Stern','m.stern@example.com','+1 905 555 0111', { email_sent_at:h(30) }],
-    ['סבתא שושנה','', '+972 54 555 0122', { wa_sent_at:h(20), first_open_at:h(19), play_started_at:h(19), completed_at:h(19), max_progress:1, open_count:5 }],
-    ['Jessica Wong','jess.wong@example.com','', { email_sent_at:h(30), first_open_at:h(2), play_started_at:h(2), max_progress:.3, open_count:1 }],
-    ['Avi & Tali Mizrahi','mizrahi@example.com','+972 50 555 0166', {}],
-    ['Ryan Patel','ryan.p@example.com','+1 416 555 0177', { email_sent_at:h(8) }],
-    ['Shira Katz','shira.k@example.com','', {}],
+    ['Sarah Cohen','Sarah & Josh','sarah.cohen@example.com','+1 416 555 0134','en','Groom','Friends',2, { email_sent_at:h(30), first_open_at:h(29), play_started_at:h(29), completed_at:h(29), max_progress:1, open_count:2 }],
+    ['דודה רחל','רחל ומשה','', '+972 52 555 0187','he','Bride','Family',2, { wa_sent_at:h(26), first_open_at:h(25), play_started_at:h(25), completed_at:h(25), max_progress:1, open_count:3 }],
+    ['Levi family','Levi Family','levi.family@example.com','+1 647 555 0190','en','Groom','Family',4, { email_sent_at:h(30), first_open_at:h(12), play_started_at:h(12), max_progress:.6, open_count:1 }],
+    ['Noa (work)','Noa','noa.bd@example.com','','en','Bride','Work',1, { email_sent_at:h(30), first_open_at:h(5), open_count:1 }],
+    ['Michael Stern','Michael & Dana','m.stern@example.com','+1 905 555 0111','en','Groom','Friends',2, { email_sent_at:h(30) }],
+    ['סבתא שושנה','סבתא שושנה','', '+972 54 555 0122','he','Bride','Family',1, { wa_sent_at:h(20), first_open_at:h(19), play_started_at:h(19), completed_at:h(19), max_progress:1, open_count:5 }],
+    ['Jessica Wong','Jessica','jess.wong@example.com','','en','Bride','Friends',1, { email_sent_at:h(30), first_open_at:h(2), play_started_at:h(2), max_progress:.3, open_count:1 }],
+    ['משפחת מזרחי','משפחת מזרחי','mizrahi@example.com','+972 50 555 0166','he','Bride','Family',5, {}],
+    ['Ryan Patel','Ryan & Priya','ryan.p@example.com','+1 416 555 0177','en','Groom','Work',2, { email_sent_at:h(8) }],
+    ['Shira Katz','Shira','shira.k@example.com','','en','Bride','Friends',1, {}],
   ];
-  return rows.map(([name,email,phone,s], i) => ({ id:'d'+i, token:'demo'+(1000+i), name, email, phone, open_count:0, max_progress:0, created_at:h(40-i), ...s }));
+  return rows.map(([name,invite_name,email,phone,lang,side,grp,party_size,s], i) => ({ id:'d'+i, token:'demo'+(1000+i), name, invite_name, email, phone, lang, side, grp, party_size, open_count:0, max_progress:0, created_at:h(40-i), ...s }));
 }
 async function api(action, data = {}) {
   if (DEMO) {
-    if (action === 'list') return { guests, sender: 'resend:Dvir & Leslie <dvirandleslie@startplanit.ca>' };
-    if (action === 'add') { data.guests.forEach((g, i) => guests.push({ id:'n'+Date.now()+i, token:Math.random().toString(36).slice(2,12), open_count:0, max_progress:0, created_at:new Date().toISOString(), ...g })); return { added:data.guests.length } }
+    if (action === 'list') return { guests, sender:'gmail:dvirandleslie@gmail.com' };
+    if (action === 'add') { data.guests.forEach((g, i) => guests.push({ id:'n'+Date.now()+i, token:Math.random().toString(36).slice(2,12), open_count:0, max_progress:0, created_at:new Date().toISOString(), ...g, lang:/^he|עב/i.test(g.lang||'') ? 'he' : 'en' })); return { added:data.guests.length } }
     const g = guests.find(x => x.id === data.id);
     if (action === 'update') Object.assign(g, data.fields);
     if (action === 'delete') guests = guests.filter(x => x.id !== data.id);
@@ -215,114 +288,184 @@ async function api(action, data = {}) {
   }
   const r = await fetch(API, { method:'POST', headers:{ 'Content-Type':'application/json', 'x-admin-key':KEY }, body:JSON.stringify({ action, ...data }) });
   const j = await r.json().catch(() => ({}));
-  if (r.status === 401) { logout(); throw new Error('סיסמה שגויה'); }
+  if (r.status === 401) { logout(); throw new Error(t('wrongPw')); }
   if (!r.ok) throw new Error(j.error || r.status);
   return j;
 }
 
-/* ---------- in-page dialog (no browser pop-ups) ---------- */
+/* ---------- in-page dialog ---------- */
 function dialog(title, html, onOk) {
   $('mTitle').textContent = title; $('mBody').innerHTML = html; $('modal').classList.add('on');
   $('mOk').onclick = async () => { const keep = await onOk(); if (!keep) $('modal').classList.remove('on'); };
 }
 $('mCancel').onclick = () => $('modal').classList.remove('on');
 
+/* ---------- list ---------- */
+const sideLabel = (s) => !s ? '' : /^b|כלה/i.test(s) ? t('bride') : /^g|חתן/i.test(s) ? t('groom') : s;
+function fillFilters() {
+  const keep = [$('fSide').value, $('fGrp').value];
+  const sides = [...new Set(guests.map(g => sideLabel(g.side)).filter(Boolean))];
+  const grps = [...new Set(guests.map(g => g.grp).filter(Boolean))];
+  $('fSide').innerHTML = `<option value="">${t('allSides')}</option>` + sides.map(s => `<option>${esc(s)}</option>`).join('');
+  $('fGrp').innerHTML = `<option value="">${t('allGroups')}</option>` + grps.map(s => `<option>${esc(s)}</option>`).join('');
+  $('fSide').value = sides.includes(keep[0]) ? keep[0] : ''; $('fGrp').value = grps.includes(keep[1]) ? keep[1] : '';
+  $('fSide').hidden = !sides.length; $('fGrp').hidden = !grps.length;
+}
 function render() {
+  fillFilters();
   const n = { none:0, sent:0, open:0, play:0, done:0 }; guests.forEach(g => n[status(g)]++);
-  const tot = guests.length || 1;
-  const cards = [['all','כל האורחים',guests.length,'#c9a65c'], ...Object.entries(ST).map(([k,v]) => [k, v[0], n[k], v[1]])];
-  $('stats').innerHTML = cards.map(([k,l,c,col]) => `<button class="stat ${filter===k?'on':''}" data-f="${k}" style="--c:${col}"><b>${c}</b><span>${esc(l)}</span><i></i></button>`).join('');
+  const tot = guests.length || 1, ppl = guests.reduce((a, g) => a + (Number(g.party_size) || 0), 0);
+  const cards = [['all', t('all'), guests.length, '#c9a65c', ppl ? `${ppl} ${t('people')}` : ''], ...Object.keys(ST).map(k => [k, t(k), n[k], ST[k][0], ''])];
+  $('stats').innerHTML = cards.map(([k,l,c,col,x]) => `<button class="stat ${filter===k?'on':''}" data-f="${k}" style="--c:${col}"><b>${c}</b><span>${esc(l)}${x ? ' · ' + x : ''}</span><i></i></button>`).join('');
   document.querySelectorAll('.stat').forEach(e => e.onclick = () => { filter = e.dataset.f; render(); });
-  $('stack').innerHTML = ['done','play','open','sent','none'].map(k => `<i style="width:${n[k]/tot*100}%;background:${ST[k][1]}" title="${ST[k][0]}"></i>`).join('');
-  $('legend').innerHTML = ['done','play','open','sent','none'].map(k => `<span style="--c:${ST[k][1]}">${ST[k][0]} · ${Math.round(n[k]/tot*100)}%</span>`).join('');
+  const order = ['done','play','open','sent','none'];
+  $('stack').innerHTML = order.map(k => `<i style="width:${n[k]/tot*100}%;background:${ST[k][0]}" title="${esc(t(k))}"></i>`).join('');
+  $('legend').innerHTML = order.map(k => `<span style="--c:${ST[k][0]}">${esc(t(k))} · ${Math.round(n[k]/tot*100)}%</span>`).join('');
 
-  const q = $('q').value.trim().toLowerCase();
-  const list = guests.filter(g => (filter === 'all' || status(g) === filter) && (!q || g.name.toLowerCase().includes(q)));
+  const q = $('q').value.trim().toLowerCase(), fs = $('fSide').value, fg = $('fGrp').value;
+  const list = guests.filter(g => (filter === 'all' || status(g) === filter) && (!q || (g.name + ' ' + (g.invite_name||'')).toLowerCase().includes(q))
+                               && (!fs || sideLabel(g.side) === fs) && (!fg || g.grp === fg));
   $('rows').innerHTML = list.map(g => {
-    const s = status(g), [label,,bgc,fg] = ST[s], pct = Math.round((g.max_progress || 0) * 100);
-    const sent = [g.email_sent_at ? `✉ מייל ${fmt(g.email_sent_at)}` : '', g.wa_sent_at ? `וואטסאפ ${fmt(g.wa_sent_at)}` : '',
-                  g.email_error ? `<span style="color:#b33">שגיאה בשליחת המייל</span>` : ''].filter(Boolean).join('<br>') || 'עוד לא נשלח';
-    const waText = $('wmsg').value.replace(/\{name\}/g, g.name).replace(/\{link\}/g, link(g));
-    const wa = g.phone ? `<a class="btn sm wa" target="_blank" rel="noopener" data-a="wa" href="https://wa.me/${(g.phone||'').replace(/[^\d]/g,'')}?text=${encodeURIComponent(waText)}">וואטסאפ</a>` : '';
+    const s = status(g), [, bgc, fg2] = ST[s], pct = Math.round((g.max_progress || 0) * 100), he = g.lang === 'he';
+    const sent = [g.email_sent_at ? `${t('emailed')} ${fmt(g.email_sent_at)}` : '', g.wa_sent_at ? `${t('wa')} ${fmt(g.wa_sent_at)}` : '',
+                  g.email_error ? `<span style="color:#b33" title="${esc(g.email_error)}">${t('mailErr')}</span>` : ''].filter(Boolean).join('<br>') || t('notSent');
+    const waText = $(he ? 'wmsg_he' : 'wmsg').value.replace(/\{name\}/g, who(g)).replace(/\{link\}/g, link(g));
+    const wa = g.phone ? `<a class="btn sm wa" target="_blank" rel="noopener" data-a="wa" href="https://wa.me/${(g.phone||'').replace(/[^\d]/g,'')}?text=${encodeURIComponent(waText)}">${t('wa')}</a>` : '';
+    const chips = [he ? 'HE' : 'EN', sideLabel(g.side), g.grp, g.party_size ? `${g.party_size} ${t('people')}` : ''].filter(Boolean).map(c => `<span class="chip">${esc(c)}</span>`).join('');
     return `<article class="g" data-id="${esc(g.id)}">
-      <input type="checkbox" class="sel" value="${esc(g.id)}" aria-label="סימון ${esc(g.name)}">
-      <div><div class="nm">${esc(g.name)}</div><div class="ct"><bdi>${esc(g.email || '')}</bdi>${g.email && g.phone ? ' · ' : ''}<bdi>${esc(g.phone || '')}</bdi></div></div>
-      <div class="st"><span class="badge" style="--bgc:${bgc};--fg:${fg}">${esc(label)}${s==='play' ? ' · ' + pct + '%' : ''}</span>
+      <input type="checkbox" class="sel" value="${esc(g.id)}" aria-label="${esc(g.name)}">
+      <div><div class="nm">${esc(g.name)}</div>${g.invite_name && g.invite_name !== g.name ? `<div class="dear" dir="auto">${he ? '' : 'Dear '}${esc(g.invite_name)}${he ? ' היקרים' : ''}</div>` : ''}
+        <div class="ct"><bdi dir="ltr">${esc(g.email || '')}</bdi>${g.email && g.phone ? ' · ' : ''}<bdi dir="ltr">${esc(g.phone || '')}</bdi></div><div class="chips">${chips}</div></div>
+      <div class="st"><span class="badge" style="--bgc:${bgc};--fg:${fg2}">${esc(t(s))}${s==='play' ? ' · ' + pct + '%' : ''}</span>
         ${s==='play' ? `<div class="prog"><i style="width:${pct}%"></i></div>` : ''}
-        ${g.last_open_at || g.first_open_at ? `<div class="when">נפתח ${g.open_count || 1} ${g.open_count > 1 ? 'פעמים' : 'פעם'} · לאחרונה ${fmt(g.last_open_at || g.first_open_at)}</div>` : ''}</div>
+        ${g.last_open_at || g.first_open_at ? `<div class="when">${t('opened', g.open_count || 1)}${fmt(g.last_open_at || g.first_open_at)}</div>` : ''}</div>
       <div class="sent muted">${sent}</div>
-      <div class="acts">${wa}<button class="btn sm" data-a="copy">קישור</button><button class="btn sm" data-a="edit">עריכה</button><button class="btn sm" data-a="del" aria-label="מחיקה">✕</button></div>
+      <div class="acts">${wa}<button class="btn sm" data-a="copy">${t('linkBtn')}</button><button class="btn sm" data-a="edit">${t('edit')}</button><button class="btn sm" data-a="del" aria-label="${t('delTitle')}">✕</button></div>
     </article>`;
-  }).join('') || `<div class="empty">${guests.length ? 'אין אורחים בסינון הזה' : 'עוד אין אורחים. הוסיפי אותם למעלה ↑'}</div>`;
-  document.querySelectorAll('#rows [data-a]').forEach(b => b.addEventListener('click', (e) => act(b.dataset.a, b.closest('.g').dataset.id, e)));
+  }).join('') || `<div class="empty">${guests.length ? t('emptyF') : t('empty')}</div>`;
+  document.querySelectorAll('#rows [data-a]').forEach(b => b.addEventListener('click', () => act(b.dataset.a, b.closest('.g').dataset.id)));
+}
+let senderText = '';
+function setSender() { if (senderText) $('sender').innerHTML = senderText === 'none' ? t('noSender') : t('from') + '<bdi dir="ltr">' + esc(senderText) + '</bdi>'; }
+async function load() {
+  try { const j = await api('list'); guests = j.guests; senderText = j.sender === 'none' ? 'none' : j.sender.replace(/^(gmail|resend):/, ''); setSender(); render(); }
+  catch (e) { toast(e.message) }
 }
 
-async function load() {
+/* ---------- guest actions ---------- */
+function guestForm(g = {}) {
+  const v = (k) => esc(g[k] ?? '');
+  return `<label>${t('f_name')}</label><input type="text" id="eName" value="${v('name')}">
+    <label>${t('f_invite')}</label><input type="text" id="eInvite" dir="auto" value="${v('invite_name')}">
+    <label>${t('f_email')}</label><input type="email" id="eMail" dir="ltr" value="${v('email')}">
+    <label>${t('f_phone')}</label><input type="text" id="ePhone" dir="ltr" value="${v('phone')}">
+    <div class="two"><div><label>${t('f_lang')}</label><select id="eLang"><option value="en">English</option><option value="he" ${g.lang==='he'?'selected':''}>עברית</option></select></div>
+      <div><label>${t('f_party')}</label><input type="number" id="eParty" min="1" value="${v('party_size')}"></div>
+      <div><label>${t('f_side')}</label><input type="text" id="eSide" list="sideList" value="${v('side')}"></div>
+      <div><label>${t('f_grp')}</label><input type="text" id="eGrp" value="${v('grp')}"></div></div>
+    <datalist id="sideList"><option value="Bride"><option value="Groom"></datalist>
+    <label>${t('f_note')}</label><input type="text" id="eNote" value="${v('note')}">`;
+}
+const formVals = () => ({ name:$('eName').value.trim(), invite_name:$('eInvite').value.trim(), email:$('eMail').value.trim(), phone:$('ePhone').value.trim(),
+  lang:$('eLang').value, party_size:$('eParty').value, side:$('eSide').value.trim(), grp:$('eGrp').value.trim(), note:$('eNote').value.trim() });
+async function act(a, id) {
+  const g = guests.find(x => x.id === id); if (!g) return;
+  if (a === 'copy') { try { await navigator.clipboard.writeText(link(g)); toast(t('copied', g.name)); } catch (err) { toast(link(g)); } }
+  if (a === 'wa') { await api('mark_wa', { id }); setTimeout(load, 400); }
+  if (a === 'edit') dialog(t('editTitle'), guestForm(g), async () => { const f = formVals(); if (!f.name) f.name = g.name; await api('update', { id, fields:f }); load(); });
+  if (a === 'del') dialog(t('delTitle'), `<p>${t('delAsk', esc(g.name))}</p>`, async () => { await api('delete', { id }); load(); });
+}
+
+/* ---------- Excel upload ---------- */
+const HEAD = { name:/^(name|שם|guest|guest name|שם האורח)$/i, invite_name:/^(invitation name|invite name|invite|dear|שם בהזמנה|שם להזמנה|פנייה)$/i,
+  email:/^(e-?mail|אימייל|מייל|דוא"?ל)$/i, phone:/^(phone|mobile|whatsapp|טלפון|נייד|וואטסאפ)$/i, lang:/^(language|lang|שפה)$/i,
+  side:/^(side|צד)$/i, grp:/^(group|קבוצה)$/i, party_size:/^(guests|party|party size|#|count|מספר|מספר אורחים|כמות)$/i, note:/^(notes?|הערות?)$/i };
+function mapRows(rows) {
+  if (!rows.length) return [];
+  const cols = Object.keys(rows[0]); const map = {};
+  for (const c of cols) for (const [k, re] of Object.entries(HEAD)) if (!map[k] && re.test(String(c).trim())) map[k] = c;
+  if (!map.name) map.name = cols[0];
+  return rows.map(r => { const o = {}; for (const [k, c] of Object.entries(map)) o[k] = String(r[c] ?? '').trim(); return o; }).filter(o => o.name);
+}
+function showStaged() {
+  if (!staged.length) { $('preview').innerHTML = `<p class="muted" style="color:#b33">${t('noRows')}</p>`; return; }
+  const rows = staged.slice(0, 5).map(g => `<tr><td>${esc(g.name)}</td><td dir="auto">${esc(g.invite_name||'')}</td><td>${esc(g.email||'')}</td><td dir="ltr">${esc(g.phone||'')}</td><td>${esc(g.lang||'')}</td></tr>`).join('');
+  $('preview').innerHTML = `<p class="muted" style="margin:10px 0 0">${t('found', staged.length)}</p>
+    <table class="pre"><tr><th>${t('f_name')}</th><th>${t('f_invite')}</th><th>${t('f_email')}</th><th>${t('f_phone')}</th><th>${t('f_lang')}</th></tr>${rows}</table>
+    <p style="margin:8px 0 0"><button class="btn gold" id="importBtn">${t('importBtn', staged.length)}</button></p>`;
+  $('importBtn').onclick = async () => { try { const j = await api('add', { guests:staged }); $('addMsg').textContent = t('added', j.added); staged = []; $('preview').innerHTML = ''; load(); } catch (e) { toast(e.message) } };
+}
+async function readFile(f) {
   try {
-    const j = await api('list'); guests = j.guests;
-    $('sender').innerHTML = j.sender === 'none' ? '⚠️ שליחת מיילים עוד לא הוגדרה' : 'מיילים נשלחים מ־<bdi dir="ltr">' + esc(j.sender.replace(/^(gmail|resend):/, '')) + '</bdi>';
-    render();
+    const wb = XLSX.read(await f.arrayBuffer(), { type:'array' });
+    staged = mapRows(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval:'' })); showStaged();
   } catch (e) { toast(e.message) }
 }
-
-async function act(a, id, e) {
-  const g = guests.find(x => x.id === id); if (!g) return;
-  if (a === 'copy') { try { await navigator.clipboard.writeText(link(g)); toast('הקישור של ' + g.name + ' הועתק'); } catch (err) { toast(link(g)); } }
-  if (a === 'wa') { await api('mark_wa', { id }); setTimeout(load, 400); }
-  if (a === 'edit') dialog('עריכת אורח', `<label>שם</label><input type="text" id="eName" value="${esc(g.name)}">
-      <label>אימייל</label><input type="email" id="eMail" dir="ltr" value="${esc(g.email||'')}">
-      <label>טלפון (עם קידומת מדינה)</label><input type="text" id="ePhone" dir="ltr" value="${esc(g.phone||'')}">`,
-      async () => { await api('update', { id, fields:{ name:$('eName').value.trim() || g.name, email:$('eMail').value.trim(), phone:$('ePhone').value.trim() } }); load(); });
-  if (a === 'del') dialog('מחיקת אורח', `<p>למחוק את <b>${esc(g.name)}</b> מהרשימה?</p>`, async () => { await api('delete', { id }); load(); });
-}
-
+$('drop').onclick = () => $('file').click();
+$('file').onchange = (e) => { e.target.files[0] && readFile(e.target.files[0]); e.target.value = ''; };
+$('drop').ondragover = (e) => { e.preventDefault(); $('drop').classList.add('over') };
+$('drop').ondragleave = () => $('drop').classList.remove('over');
+$('drop').ondrop = (e) => { e.preventDefault(); $('drop').classList.remove('over'); e.dataTransfer.files[0] && readFile(e.dataTransfer.files[0]) };
+$('tmpl').onclick = (e) => {
+  e.preventDefault();
+  const ws = XLSX.utils.aoa_to_sheet([['Name','Invitation name','Email','Phone','Language','Side','Group','Guests','Notes'],
+    ['David Moshe','Cohen Family','cohen@example.com','+1 416 555 1234','EN','Groom','Family',4,''],
+    ['דודה רחל','רחל ומשה','','+972 52 555 1234','HE','Bride','Family',2,'']]);
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Guests'); XLSX.writeFile(wb, 'guest-list-template.xlsx');
+};
 function parseBulk(txt) {
   return txt.split(/\n/).map(l => l.trim()).filter(Boolean).map(l => {
     const p = l.split(/\t|,/).map(x => x.trim()), rest = p.slice(1);
     return { name:p[0] || '', email:rest.find(x => /@/.test(x)) || '', phone:rest.find(x => x.replace(/[^\d]/g,'').length >= 7) || '' };
   }).filter(g => g.name);
 }
-async function sendEmails(ids) {
-  ids = ids.filter(id => (guests.find(g => g.id === id) || {}).email);
-  if (!ids.length) return toast('אין כתובות מייל לשליחה');
-  dialog('שליחת מיילים', `<p>לשלוח את ההזמנה במייל ל־<b>${ids.length}</b> אורחים?</p><p class="muted">נושא: ${esc($('subj').value)}</p>`, async () => {
-    let ok = 0, bad = 0;
-    for (let i = 0; i < ids.length; i += 5) {
-      $('sendMsg').textContent = `שולח… ${i}/${ids.length}`;
-      try { const j = await api('send_email', { ids:ids.slice(i, i + 5), subject:$('subj').value, message:$('emsg').value, site_url:SITE }); j.results.forEach(r => r.ok ? ok++ : bad++); }
-      catch (e) { bad += Math.min(5, ids.length - i); toast(e.message); }
-    }
-    $('sendMsg').textContent = `נשלחו ${ok}` + (bad ? ` · ${bad} נכשלו` : ''); load();
-  });
-}
-
 $('addBtn').onclick = async () => {
   const list = parseBulk($('bulk').value); if (!list.length) return;
-  try { const j = await api('add', { guests:list }); $('addMsg').textContent = `נוספו ${j.added}`; $('bulk').value = ''; load(); } catch (e) { toast(e.message) }
+  try { const j = await api('add', { guests:list }); $('addMsg').textContent = t('added', j.added); $('bulk').value = ''; load(); } catch (e) { toast(e.message) }
 };
+
+/* ---------- sending ---------- */
+async function sendEmails(ids) {
+  ids = ids.filter(id => (guests.find(g => g.id === id) || {}).email);
+  if (!ids.length) return toast(t('noEmails'));
+  dialog(t('sendTitle'), `<p>${t('sendAsk', ids.length)}</p>`, async () => {
+    let ok = 0, bad = 0;
+    for (let i = 0; i < ids.length; i += 5) {
+      $('sendMsg').textContent = `${t('sending')} ${i}/${ids.length}`;
+      try {
+        const j = await api('send_email', { ids:ids.slice(i, i + 5), site_url:SITE, subject:$('subj').value, message:$('emsg').value, subject_he:$('subj_he').value, message_he:$('emsg_he').value });
+        j.results.forEach(r => r.ok ? ok++ : bad++);
+      } catch (e) { bad += Math.min(5, ids.length - i); toast(e.message); }
+    }
+    $('sendMsg').textContent = t('sentN', ok, bad); load();
+  });
+}
 $('sendSel').onclick = () => sendEmails([...document.querySelectorAll('.sel:checked')].map(c => c.value));
 $('sendUnsent').onclick = () => sendEmails(guests.filter(g => g.email && !g.email_sent_at).map(g => g.id));
-$('testMe').onclick = () => dialog('מייל ניסיון', `<label>לאיזו כתובת לשלוח?</label><input type="email" id="tMail" dir="ltr">`, async () => {
+$('testMe').onclick = () => dialog(t('testTitle'), `<label>${t('testAsk')}</label><input type="email" id="tMail" dir="ltr">`, async () => {
   const email = $('tMail').value.trim(); if (!email) return true;
-  let g = guests.find(x => x.name === 'ניסיון' && x.email === email);
-  if (!g) { await api('add', { guests:[{ name:'ניסיון', email }] }); await load(); g = guests.find(x => x.name === 'ניסיון' && x.email === email); }
+  let g = guests.find(x => x.name === t('test') && x.email === email);
+  if (!g) { await api('add', { guests:[{ name:t('test'), email, lang:L }] }); await load(); g = guests.find(x => x.name === t('test') && x.email === email); }
   setTimeout(() => sendEmails([g.id]), 50);
 });
-$('q').oninput = render;
+
+/* ---------- misc ---------- */
+$('q').oninput = render; $('fSide').onchange = render; $('fGrp').onchange = render;
 $('all').onchange = (e) => document.querySelectorAll('.sel').forEach(c => c.checked = e.target.checked);
 $('refresh').onclick = load;
-$('export').onclick = async () => {
-  const head = ['name','email','phone','status','progress_%','opens','email_sent','whatsapp_sent','first_open','completed','link'];
-  const rows = guests.map(g => [g.name, g.email, g.phone, ST[status(g)][0], Math.round((g.max_progress||0)*100), g.open_count, g.email_sent_at, g.wa_sent_at, g.first_open_at, g.completed_at, link(g)]);
-  const csv = [head, ...rows].map(r => r.map(x => `"${String(x ?? '').replace(/"/g,'""')}"`).join(',')).join('\n');
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type:'text/csv' })); a.download = 'save-the-date-status.csv'; a.click();
+$('export').onclick = () => {
+  const rows = guests.map(g => ({ Name:g.name, 'Invitation name':g.invite_name||'', Email:g.email||'', Phone:g.phone||'', Language:(g.lang||'en').toUpperCase(), Side:g.side||'', Group:g.grp||'',
+    Guests:g.party_size||'', Status:t(status(g)), 'Watched %':Math.round((g.max_progress||0)*100), Opens:g.open_count||0, 'Email sent':g.email_sent_at||'', 'WhatsApp sent':g.wa_sent_at||'',
+    'First opened':g.first_open_at||'', Completed:g.completed_at||'', Notes:g.note||'', Link:link(g) }));
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Status'); XLSX.writeFile(wb, 'save-the-date-status.xlsx');
 };
 function logout() { store.set('stdKey', ''); KEY = ''; $('login').style.display = 'grid'; clearInterval(timer); }
 $('logout').onclick = logout;
 $('loginBtn').onclick = async () => { KEY = $('key').value.trim(); try { await api('list'); store.set('stdKey', KEY); start(); } catch (e) { $('loginErr').textContent = e.message } };
 $('key').onkeydown = (e) => { if (e.key === 'Enter') $('loginBtn').click(); };
 function start() { $('login').style.display = 'none'; load(); clearInterval(timer); timer = setInterval(load, 30000); }
-if (DEMO) { guests = demoData(); $('demoTag').hidden = false; $('logout').hidden = true; $('export').hidden = true; start(); }
+applyLang();
+if (DEMO) { guests = demoData(); $('demoTag').hidden = false; $('logout').hidden = true; start(); }
 else if (KEY) api('list').then(start).catch(() => {});
 }
 </script>

@@ -11,14 +11,14 @@
 <meta property="og:type" content="website">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cardo:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cardo:ital,wght@0,400;0,700;1,400&family=Frank+Ruhl+Libre:wght@400;500&display=swap" rel="stylesheet">
 <style>
   /* VOICE tender, formal · IDEA a sealed letter waiting on the table · PICTURE the envelope video
      COLOUR sage linen, cream paper, antique gold · TYPE Cardo, as printed on the invitation · LAYOUT one card, centred */
   :root { --gold:#a9843a; --gold2:#c9a65c; --ink:#5b4a2c; --paper:#f8f4ea; --sage:#8e9c87 }
   * { box-sizing:border-box; margin:0; padding:0 }
   html,body { height:100%; background:var(--sage); overflow:hidden }
-  body { font-family:'Cardo', Georgia, serif; color:var(--ink) }
+  body { font-family:'Cardo', 'Frank Ruhl Libre', Georgia, serif; color:var(--ink) }
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
   #stage { position:fixed; inset:0; background:var(--sage) }
@@ -70,11 +70,11 @@
   <div class="card">
     <img class="seal" src="seal.png" alt="">
     <div class="dear" id="dear">You're invited</div>
-    <div class="from">A letter from</div>
-    <div class="names">Dvir &amp; Leslie</div>
-    <div class="fam">together with their families</div>
-    <button class="btn" id="open"><span class="tri"></span>Open your invitation</button>
-    <div class="hint">♫ best with the sound on</div>
+    <div class="from" id="from">A letter from</div>
+    <div class="names" id="names">Dvir &amp; Leslie</div>
+    <div class="fam" id="fam">together with their families</div>
+    <button class="btn" id="open"><span class="tri"></span><span id="openTxt">Open your invitation</span></button>
+    <div class="hint" id="hint">♫ best with the sound on</div>
   </div>
 </div>
 
@@ -116,7 +116,15 @@
     document.getElementById('restart').onclick = reset;
   } else if (t) {
     fetch(TRACK + '?t=' + encodeURIComponent(t)).then(r => r.ok ? r.json() : null)
-      .then(d => { if (d && d.name) dear.textContent = 'Dear ' + d.name + ','; }).catch(() => {});
+      .then(d => {
+        if (!d || !d.name) return;
+        if (d.lang === 'he') {
+          const H = { dear: d.name + ' היקרים,', from: 'מכתב מאת', names: 'דביר ולסלי', fam: 'יחד עם משפחותיהם', openTxt: 'לפתיחת ההזמנה',
+                      hint: '♫ מומלץ עם סאונד', again: '↻ לצפייה חוזרת', home: '✉ חזרה למכתב', gcal: 'הוספה ליומן Google', ics: 'הוספה ליומן Apple / Outlook' };
+          for (const k in H) { const e = document.getElementById(k); if (e) e.textContent = H[k]; }
+          document.documentElement.lang = 'he'; document.querySelector('.card').dir = 'rtl'; after.dir = 'rtl';
+        } else dear.textContent = 'Dear ' + d.name + ',';
+      }).catch(() => {});
     send('open', 0);
   }
 
