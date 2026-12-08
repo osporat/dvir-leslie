@@ -255,10 +255,10 @@ function status(g) {
 /* ---------- message wording ---------- */
 const defaults = {
   subj: 'Save the Date · Dvir & Leslie',
-  emsg: "Dear {name},\n\nWe're so happy to share that we're getting married — please save the date!\n\nHaving you there with us would make our day complete.\n\nWith love,\nDvir & Leslie",
-  wmsg: "Dear {name},\n\nWe're so happy to share that we're getting married — please save the date!\n\nHaving you there with us would make our day complete.\n\nOpen our Save the Date (best with the sound on):\n{link}\n\nWith love,\nDvir & Leslie"
+  emsg: "Dear {name},\n\nWe're so happy to share that we're getting married!\nHaving you there with us would make our day complete.\n\nPlease save the date!\n\nWith love,\nDvir & Leslie",
+  wmsg: "Dear {name},\n\nWe're so happy to share that we're getting married!\nHaving you there with us would make our day complete.\n\nPlease save the date!\n{link}\n\nWith love,\nDvir & Leslie"
 };
-for (const k of Object.keys(defaults)) { $(k).value = store.get('std6_' + k, defaults[k]); $(k).oninput = () => store.set('std6_' + k, $(k).value); }
+for (const k of Object.keys(defaults)) { $(k).value = store.get('std7_' + k, defaults[k]); $(k).oninput = () => store.set('std7_' + k, $(k).value); }
 
 
 
