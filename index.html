@@ -125,7 +125,7 @@ if (location.protocol === 'http:' && !/^(localhost|127\.)/.test(location.hostnam
     fetch(TRACK + '?t=' + encodeURIComponent(t)).then(r => r.ok ? r.json() : null)
       .then(d => {
         if (!d || !d.name) return;
-        if (d.lang === 'he') {
+        if (false) {   // English only
           const H = { dear: d.name + ' היקרים,', from: 'מכתב מאת', names: 'דביר ולסלי', fam: 'יחד עם משפחותיהם', openTxt: 'לפתיחת ההזמנה',
                       hint: '♫ מומלץ עם סאונד', again: '↻ לצפייה חוזרת', home: '✉ חזרה למכתב', gcal: 'הוספה ליומן Google', ics: 'הוספה ליומן Apple / Outlook' };
           for (const k in H) { const e = document.getElementById(k); if (e) e.textContent = H[k]; }

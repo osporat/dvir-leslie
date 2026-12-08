@@ -105,18 +105,13 @@ if (location.protocol === 'http:' && !/^(localhost|127\.)/.test(location.hostnam
       <p style="margin:8px 0 0"><button class="btn gold" id="addBtn" data-t="addBtn">Add to list</button> <span class="muted" id="addMsg"></span></p>
     </div></details>
     <details class="panel"><summary data-t="msgTitle">Message wording</summary><div class="body">
-      <p class="muted" style="margin:0" data-t="msgHint">{name} is replaced with each guest's invitation name. In WhatsApp, {link} is replaced with their personal link. Guests marked HE get the Hebrew wording.</p>
-      <div class="tabs"><button data-ml="en" class="on">English</button><button data-ml="he">עברית</button></div>
+      <p class="muted" style="margin:0" data-t="msgHint">{name} is replaced with each guest's invitation name. In WhatsApp, {link} is replaced with their personal link.</p>
       <div id="ml-en">
         <label data-t="subj">Email subject</label><input type="text" id="subj" dir="ltr">
         <label data-t="emsg">Email text</label><textarea id="emsg" dir="ltr"></textarea>
         <label data-t="wmsg">WhatsApp message</label><textarea id="wmsg" dir="ltr"></textarea>
       </div>
-      <div id="ml-he" hidden>
-        <label data-t="subj">Email subject</label><input type="text" id="subj_he" dir="rtl">
-        <label data-t="emsg">Email text</label><textarea id="emsg_he" dir="rtl"></textarea>
-        <label data-t="wmsg">WhatsApp message</label><textarea id="wmsg_he" dir="rtl"></textarea>
-      </div>
+      
     </div></details>
   </section>
   <section class="send">
@@ -204,7 +199,7 @@ const T = {
     all:'All guests', none:'Not sent yet', sent:'Sent · not opened', open:'Opened · not played', play:'Watched part', done:'Watched to the end ✓',
     addTitle:'Add guests', upload:'Upload an Excel file', uploadHint:'Drag the file here, or click to choose (.xlsx or .csv)', colsHint:'Columns:', template:'Download the template',
     orPaste:'Or paste rows (Name, Email, Phone):', addBtn:'Add to list', msgTitle:'Message wording',
-    msgHint:"{name} is replaced with each guest's invitation name. In WhatsApp, {link} is replaced with their personal link. Guests marked HE get the Hebrew wording.",
+    msgHint:"{name} is replaced with each guest's invitation name. In WhatsApp, {link} is replaced with their personal link.",
     subj:'Email subject', emsg:'Email text', wmsg:'WhatsApp message', sendUnsent:'✉ Email everyone not yet sent', sendSel:'Email selected', testMe:'Send me a test',
     guests:'Guests', search:'Search name…', selAll:'Select all', foot:'Refreshes every 30 seconds. "Watched to the end" means the video reached its last frame.',
     loginTitle:'Invitations', loginHint:'Control panel password (ADMIN_KEY)', pw:'Password', login:'Log in', ok:'OK', cancel:'Cancel',
@@ -220,7 +215,7 @@ const T = {
     all:'כל האורחים', none:'עוד לא נשלח', sent:'נשלח · לא נפתח', open:'פתח · לא ניגן', play:'צפה חלקית', done:'צפה עד הסוף ✓',
     addTitle:'הוספת אורחים', upload:'העלאת קובץ אקסל', uploadHint:'גררי את הקובץ לכאן, או לחצי לבחירה (‎.xlsx או ‎.csv)', colsHint:'עמודות:', template:'הורדת תבנית',
     orPaste:'או הדבקת שורות (שם, אימייל, טלפון):', addBtn:'הוספה לרשימה', msgTitle:'נוסחי ההודעות',
-    msgHint:'‎{name}‎ יוחלף בשם ההזמנה של כל אורח. בוואטסאפ ‎{link}‎ יוחלף בקישור האישי. אורחים שמסומנים HE מקבלים את הנוסח בעברית.',
+    msgHint:'‎{name}‎ יוחלף בשם ההזמנה של כל אורח. בוואטסאפ ‎{link}‎ יוחלף בקישור האישי.',
     subj:'נושא המייל', emsg:'טקסט המייל', wmsg:'הודעת וואטסאפ', sendUnsent:'✉ שליחת מייל לכל מי שעוד לא קיבל', sendSel:'שליחה למסומנים', testMe:'מייל ניסיון לעצמי',
     guests:'האורחים', search:'חיפוש שם…', selAll:'סימון הכול', foot:'מתרענן כל 30 שניות. "צפה עד הסוף" = הסרטון הגיע לסיומו.',
     loginTitle:'ניהול ההזמנות', loginHint:'סיסמת הניהול (ADMIN_KEY)', pw:'סיסמה', login:'כניסה', ok:'אישור', cancel:'ביטול',
@@ -255,17 +250,11 @@ function status(g) {
 /* ---------- message wording ---------- */
 const defaults = {
   subj: 'Save the Date · Dvir & Leslie',
-  emsg: 'Dear {name},\n\nA little envelope is waiting for you, sealed with love.\nOpen it with the sound on to see our news.\n\nWith love,\nDvir & Leslie',
-  wmsg: 'Dear {name} 💛\nDvir & Leslie are getting married! Please save the date – open your personal invitation (with sound 🎶):\n{link}',
-  subj_he: 'שמרו את התאריך – דביר ולסלי',
-  emsg_he: '{name} היקרים,\n\nמעטפה קטנה מחכה לכם, חתומה באהבה.\nפתחו אותה עם סאונד כדי לראות את החדשות שלנו.\n\nבאהבה,\nדביר ולסלי',
-  wmsg_he: '{name} היקרים 💛\nדביר ולסלי מתחתנים! שמרו את התאריך – ההזמנה האישית שלכם (עם סאונד 🎶):\n{link}'
+  emsg: 'Dear {name},\n\nTogether with their families,\nDvir Porat and Leslie Dadouch\nkindly request that you save the date\nfor their wedding.\n\nPlease open your invitation below.\n\nWith warm regards,\nDvir & Leslie',
+  wmsg: 'Dear {name},\n\nTogether with their families, Dvir Porat and Leslie Dadouch kindly request that you save the date for their wedding.\n\nPlease open your invitation (best viewed with the sound on):\n{link}\n\nWith warm regards,\nDvir & Leslie'
 };
-for (const k of Object.keys(defaults)) { $(k).value = store.get('std2_' + k, defaults[k]); $(k).oninput = () => store.set('std2_' + k, $(k).value); }
-document.querySelectorAll('[data-ml]').forEach(b => b.onclick = () => {
-  document.querySelectorAll('[data-ml]').forEach(x => x.classList.toggle('on', x === b));
-  $('ml-en').hidden = b.dataset.ml !== 'en'; $('ml-he').hidden = b.dataset.ml !== 'he';
-});
+for (const k of Object.keys(defaults)) { $(k).value = store.get('std3_' + k, defaults[k]); $(k).oninput = () => store.set('std3_' + k, $(k).value); }
+
 
 /* ---------- sample guests for the preview ---------- */
 function demoData() {
@@ -338,12 +327,12 @@ function render() {
     const s = status(g), [, bgc, fg2] = ST[s], pct = Math.round((g.max_progress || 0) * 100), he = g.lang === 'he';
     const sent = [g.email_sent_at ? `${t('emailed')} ${fmt(g.email_sent_at)}` : '', g.wa_sent_at ? `${t('wa')} ${fmt(g.wa_sent_at)}` : '',
                   g.email_error ? `<span style="color:#b33" title="${esc(g.email_error)}">${t('mailErr')}</span>` : ''].filter(Boolean).join('<br>') || t('notSent');
-    const waText = $(he ? 'wmsg_he' : 'wmsg').value.replace(/\{name\}/g, who(g)).replace(/\{link\}/g, link(g));
+    const waText = $('wmsg').value.replace(/\{name\}/g, who(g)).replace(/\{link\}/g, link(g));
     const wa = g.phone ? `<a class="btn sm wa" target="_blank" rel="noopener" data-a="wa" href="https://wa.me/${(g.phone||'').replace(/[^\d]/g,'')}?text=${encodeURIComponent(waText)}">${t('wa')}</a>` : '';
-    const chips = [he ? 'HE' : 'EN', sideLabel(g.side), g.grp, g.party_size ? `${g.party_size} ${t('people')}` : ''].filter(Boolean).map(c => `<span class="chip">${esc(c)}</span>`).join('');
+    const chips = [sideLabel(g.side), g.grp, g.party_size ? `${g.party_size} ${t('people')}` : ''].filter(Boolean).map(c => `<span class="chip">${esc(c)}</span>`).join('');
     return `<article class="g" data-id="${esc(g.id)}">
       <input type="checkbox" class="sel" value="${esc(g.id)}" aria-label="${esc(g.name)}">
-      <div><div class="nm">${esc(g.name)}</div>${g.invite_name && g.invite_name !== g.name ? `<div class="dear" dir="auto">${he ? '' : 'Dear '}${esc(g.invite_name)}${he ? ' היקרים' : ''}</div>` : ''}
+      <div><div class="nm">${esc(g.name)}</div>${g.invite_name && g.invite_name !== g.name ? `<div class="dear" dir="auto">Dear ${esc(g.invite_name)}</div>` : ''}
         <div class="ct"><bdi dir="ltr">${esc(g.email || '')}</bdi>${g.email && g.phone ? ' · ' : ''}<bdi dir="ltr">${esc(g.phone || '')}</bdi></div><div class="chips">${chips}</div></div>
       <div class="st"><span class="badge" style="--bgc:${bgc};--fg:${fg2}">${esc(t(s))}${s==='play' ? ' · ' + pct + '%' : ''}</span>
         ${s==='play' ? `<div class="prog"><i style="width:${pct}%"></i></div>` : ''}
@@ -435,7 +424,7 @@ async function sendEmails(ids) {
     for (let i = 0; i < ids.length; i += 5) {
       $('sendMsg').textContent = `${t('sending')} ${i}/${ids.length}`;
       try {
-        const j = await api('send_email', { ids:ids.slice(i, i + 5), site_url:SITE, subject:$('subj').value, message:$('emsg').value, subject_he:$('subj_he').value, message_he:$('emsg_he').value });
+        const j = await api('send_email', { ids:ids.slice(i, i + 5), site_url:SITE, subject:$('subj').value, message:$('emsg').value });
         j.results.forEach(r => r.ok ? ok++ : bad++);
       } catch (e) { bad += Math.min(5, ids.length - i); toast(e.message); }
     }
