@@ -255,10 +255,10 @@ function status(g) {
 /* ---------- message wording ---------- */
 const defaults = {
   subj: 'Save the Date · Dvir & Leslie',
-  emsg: 'Dear {name},\n\nTogether with our families,\nwe joyfully ask you to save the date for our wedding.\nWe would love nothing more than to have you with us.\n\nWith love,\nDvir & Leslie',
-  wmsg: 'Dear {name},\n\nTogether with our families, we joyfully ask you to save the date for our wedding.\nWe would love nothing more than to have you with us.\n\nYour invitation (best viewed with the sound on):\n{link}\n\nWith love,\nDvir & Leslie'
+  emsg: "Dear {name},\n\nWe're so happy to share that we're getting married — please save the date!\n\nHaving you there with us would make our day complete.\n\nWith love,\nDvir & Leslie",
+  wmsg: "Dear {name},\n\nWe're so happy to share that we're getting married — please save the date!\n\nHaving you there with us would make our day complete.\n\nOpen our Save the Date (best with the sound on):\n{link}\n\nWith love,\nDvir & Leslie"
 };
-for (const k of Object.keys(defaults)) { $(k).value = store.get('std5_' + k, defaults[k]); $(k).oninput = () => store.set('std5_' + k, $(k).value); }
+for (const k of Object.keys(defaults)) { $(k).value = store.get('std6_' + k, defaults[k]); $(k).oninput = () => store.set('std6_' + k, $(k).value); }
 
 
 
@@ -276,7 +276,7 @@ function mailHtml(message, link) {
 <tr><td align="center" style="padding:40px 28px 0;font-family:${serif};font-size:13px;letter-spacing:5px;color:#a9843a">SAVE THE DATE</td></tr>
 <tr><td align="center" style="padding:12px 0 0"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="width:60px;border-top:1px solid #c9a65c;font-size:0;line-height:0">&nbsp;</td></tr></table></td></tr>
 <tr><td align="center" style="padding:30px 28px 0;text-align:center;font-family:${serif};color:#3f3524;font-size:18px;line-height:1.7">${greet ? `<p style="margin:0 0 18px;font-style:italic;font-size:22px">${esc(greet)}</p>` : ''}${body}</td></tr>
-<tr><td align="center" style="padding:14px 20px 8px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:#a9843a"><a href="${link}" target="_blank" style="display:inline-block;padding:15px 26px;font-family:${serif};font-size:15px;letter-spacing:2px;white-space:nowrap;color:#fff;text-decoration:none">OPEN YOUR INVITATION</a></td></tr></table></td></tr>
+<tr><td align="center" style="padding:14px 20px 8px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:#a9843a"><a href="${link}" target="_blank" style="display:inline-block;padding:15px 26px;font-family:${serif};font-size:15px;letter-spacing:2px;white-space:nowrap;color:#fff;text-decoration:none">OPEN OUR SAVE THE DATE</a></td></tr></table></td></tr>
 <tr><td align="center" style="padding:6px 20px 0;font-family:${serif};font-style:italic;font-size:14px;color:#857553">Best viewed with the sound on</td></tr>
 ${sign ? `<tr><td align="center" style="padding:30px 24px 44px;font-family:${serif};font-style:italic;font-size:20px;line-height:1.5;color:#3f3524">${esc(sign).replace(/\n/g, '<br>')}</td></tr>` : '<tr><td style="padding:0 0 40px"></td></tr>'}
 </table></td></tr></table>
