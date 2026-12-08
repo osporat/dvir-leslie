@@ -142,8 +142,8 @@ if (location.protocol === 'http:' && !/^(localhost|127\.)/.test(location.hostnam
     </div></details>
   </section>
   <section class="send">
-    <button class="btn gold" id="sendUnsent" data-t="sendUnsent">✉ Email everyone not yet sent</button>
-    <button class="btn" id="sendSel" data-t="sendSel">Email selected</button>
+    <button class="btn gold" id="sendSel" data-t="sendSel">✉ Email selected</button>
+    <button class="btn" id="sendUnsent" data-t="sendUnsent">Email everyone not yet sent</button>
     <button class="btn" id="testMe" data-t="testMe">Send me a test</button>
     <span class="muted" id="sendMsg"></span>
     <span style="flex:1"></span>
@@ -217,6 +217,7 @@ const API = 'https://nvsqucwaytowigxejboj.supabase.co/functions/v1/admin';
 const SITE = DEMO ? 'https://dvirandleslie.startplanit.ca' : location.href.replace(/admin\.html.*$/, '').replace(/\/$/, '');
 const $ = (id) => document.getElementById(id);
 const store = { get(k, d) { try { return localStorage.getItem(k) ?? d } catch (e) { return d } }, set(k, v) { try { localStorage.setItem(k, v) } catch (e) {} } };
+const picked = new Set();
 let KEY = DEMO ? 'demo' : store.get('stdKey', ''), guests = [], filter = 'all', timer = null, staged = [];
 let L = store.get('std_ui', 'en');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
@@ -233,7 +234,7 @@ const T = {
     addTitle:'Add guests', upload:'Upload an Excel file', uploadHint:'Drag the file here, or click to choose (.xlsx or .csv)', colsHint:'Columns:', template:'Download the template',
     orPaste:'Or paste rows (Name, Email, Phone):', addBtn:'Add to list', msgTitle:'Message wording',
     msgHint:"{name} is replaced with each guest's invitation name. In WhatsApp, {link} is replaced with their personal link.",
-    subj:'Email subject', galTitle:'Saved wordings', galHint:'Click a wording to open it on the right.', usedBy:(n) => n === 1 ? '1 guest' : `${n} guests`, defBadge:'default', tplName:'Wording name', tplSave:'Save', tplNew:'Save as new…', tplDef:'Make default', tplDel:'Delete', isDef:' (default)', unsaved:'● Unsaved changes', savedOk:'Saved ✓', newTitle:'Save as a new wording', newAsk:'Name for the new wording', delTplAsk:(n) => `Delete the wording <b>${n}</b>? Guests using it will get the default.`, cantDel:'The default wording cannot be deleted', assignLbl:'Wording for selected:', assignBtn:'Apply', assigned:(n) => `Wording set for ${n} guests`, noneSel:'Select guests first (tick the boxes)', f_tpl:'Wording', allTpl:'All wordings', defTpl:'Default', unknownTpl:(n) => `Wording not found: ${n} (they get the default)`, preview:'How the email looks (example guest)', emsg:'Email text', wmsg:'WhatsApp message', sendUnsent:'✉ Email everyone not yet sent', sendSel:'Email selected', testMe:'Send me a test',
+    subj:'Email subject', galTitle:'Saved wordings', galHint:'Click a wording to open it on the right.', usedBy:(n) => n === 1 ? '1 guest' : `${n} guests`, defBadge:'default', tplName:'Wording name', tplSave:'Save', tplNew:'Save as new…', tplDef:'Make default', tplDel:'Delete', isDef:' (default)', unsaved:'● Unsaved changes', savedOk:'Saved ✓', newTitle:'Save as a new wording', newAsk:'Name for the new wording', delTplAsk:(n) => `Delete the wording <b>${n}</b>? Guests using it will get the default.`, cantDel:'The default wording cannot be deleted', assignLbl:'Wording for selected:', assignBtn:'Apply', assigned:(n) => `Wording set for ${n} guests`, noneSel:'Select guests first (tick the boxes)', f_tpl:'Wording', allTpl:'All wordings', defTpl:'Default', unknownTpl:(n) => `Wording not found: ${n} (they get the default)`, preview:'How the email looks (example guest)', emsg:'Email text', wmsg:'WhatsApp message', sendUnsent:'Email everyone not yet sent', sendSel:'✉ Email selected', testMe:'Send me a test',
     guests:'Guests', search:'Search name…', selAll:'Select all', foot:'Refreshes every 30 seconds. "Watched to the end" means the video reached its last frame.',
     loginTitle:'Invitations', loginHint:'Control panel password (ADMIN_KEY)', pw:'Password', login:'Log in', ok:'OK', cancel:'Cancel',
     allSides:'All sides', allGroups:'All groups', bride:'Bride', groom:'Groom', people:'people', from:'Emails go out from ', noSender:'⚠️ Email sending is not set up yet',
@@ -249,7 +250,7 @@ const T = {
     addTitle:'הוספת אורחים', upload:'העלאת קובץ אקסל', uploadHint:'גררי את הקובץ לכאן, או לחצי לבחירה (‎.xlsx או ‎.csv)', colsHint:'עמודות:', template:'הורדת תבנית',
     orPaste:'או הדבקת שורות (שם, אימייל, טלפון):', addBtn:'הוספה לרשימה', msgTitle:'נוסחי ההודעות',
     msgHint:'‎{name}‎ יוחלף בשם ההזמנה של כל אורח. בוואטסאפ ‎{link}‎ יוחלף בקישור האישי.',
-    subj:'נושא המייל', galTitle:'נוסחים שמורים', galHint:'לחיצה על נוסח פותחת אותו מימין.', usedBy:(n) => n === 1 ? 'אורח אחד' : `${n} אורחים`, defBadge:'ברירת מחדל', tplName:'שם הנוסח', tplSave:'שמירה', tplNew:'שמירה כנוסח חדש…', tplDef:'קביעה כברירת מחדל', tplDel:'מחיקה', isDef:' (ברירת מחדל)', unsaved:'● יש שינויים שלא נשמרו', savedOk:'נשמר ✓', newTitle:'שמירה כנוסח חדש', newAsk:'שם לנוסח החדש', delTplAsk:(n) => `למחוק את הנוסח <b>${n}</b>? אורחים שמשויכים אליו יקבלו את ברירת המחדל.`, cantDel:'אי אפשר למחוק את נוסח ברירת המחדל', assignLbl:'נוסח למסומנים:', assignBtn:'החלה', assigned:(n) => `הנוסח עודכן ל־${n} אורחים`, noneSel:'קודם מסמנים אורחים (בתיבות הסימון)', f_tpl:'נוסח', allTpl:'כל הנוסחים', defTpl:'ברירת מחדל', unknownTpl:(n) => `לא נמצא נוסח: ${n} (יקבלו את ברירת המחדל)`, preview:'כך המייל ייראה (אורח לדוגמה)', emsg:'טקסט המייל', wmsg:'הודעת וואטסאפ', sendUnsent:'✉ שליחת מייל לכל מי שעוד לא קיבל', sendSel:'שליחה למסומנים', testMe:'מייל ניסיון לעצמי',
+    subj:'נושא המייל', galTitle:'נוסחים שמורים', galHint:'לחיצה על נוסח פותחת אותו מימין.', usedBy:(n) => n === 1 ? 'אורח אחד' : `${n} אורחים`, defBadge:'ברירת מחדל', tplName:'שם הנוסח', tplSave:'שמירה', tplNew:'שמירה כנוסח חדש…', tplDef:'קביעה כברירת מחדל', tplDel:'מחיקה', isDef:' (ברירת מחדל)', unsaved:'● יש שינויים שלא נשמרו', savedOk:'נשמר ✓', newTitle:'שמירה כנוסח חדש', newAsk:'שם לנוסח החדש', delTplAsk:(n) => `למחוק את הנוסח <b>${n}</b>? אורחים שמשויכים אליו יקבלו את ברירת המחדל.`, cantDel:'אי אפשר למחוק את נוסח ברירת המחדל', assignLbl:'נוסח למסומנים:', assignBtn:'החלה', assigned:(n) => `הנוסח עודכן ל־${n} אורחים`, noneSel:'קודם מסמנים אורחים (בתיבות הסימון)', f_tpl:'נוסח', allTpl:'כל הנוסחים', defTpl:'ברירת מחדל', unknownTpl:(n) => `לא נמצא נוסח: ${n} (יקבלו את ברירת המחדל)`, preview:'כך המייל ייראה (אורח לדוגמה)', emsg:'טקסט המייל', wmsg:'הודעת וואטסאפ', sendUnsent:'שליחת מייל לכל מי שעוד לא קיבל', sendSel:'✉ שליחה למסומנים', testMe:'מייל ניסיון לעצמי',
     guests:'האורחים', search:'חיפוש שם…', selAll:'סימון הכול', foot:'מתרענן כל 30 שניות. "צפה עד הסוף" = הסרטון הגיע לסיומו.',
     loginTitle:'ניהול ההזמנות', loginHint:'סיסמת הניהול (ADMIN_KEY)', pw:'סיסמה', login:'כניסה', ok:'אישור', cancel:'ביטול',
     allSides:'כל הצדדים', allGroups:'כל הקבוצות', bride:'כלה', groom:'חתן', people:'אנשים', from:'מיילים נשלחים מ־', noSender:'⚠️ שליחת מיילים עוד לא הוגדרה',
@@ -432,7 +433,7 @@ function render() {
     const wa = g.phone ? `<a class="btn sm wa" target="_blank" rel="noopener" data-a="wa" href="https://wa.me/${waNum(g.phone)}?text=${encodeURIComponent(waText)}">${t('wa')}</a>` : '';
     const chips = [sideLabel(g.side), g.grp, g.party_size ? `${g.party_size} ${t('people')}` : ''].filter(Boolean).map(c => `<span class="chip">${esc(c)}</span>`).join('');
     return `<article class="g" data-id="${esc(g.id)}">
-      <input type="checkbox" class="sel" value="${esc(g.id)}" aria-label="${esc(g.name)}">
+      <input type="checkbox" class="sel" value="${esc(g.id)}" ${picked.has(g.id) ? 'checked' : ''} aria-label="${esc(g.name)}">
       <div><div class="nm">${esc(g.name)}</div>${g.invite_name && g.invite_name !== g.name ? `<div class="dear" dir="auto">Dear ${esc(g.invite_name)}</div>` : ''}
         <div class="ct"><bdi dir="ltr">${esc(g.email || '')}</bdi>${g.email && g.phone ? ' · ' : ''}<bdi dir="ltr">${esc(g.phone || '')}</bdi></div><div class="chips">${chips}</div>
         ${templates.length > 1 ? `<label class="pick"><span>${t('f_tpl')}:</span><select class="tplPick" data-id="${esc(g.id)}">${templates.map(x => `<option value="${esc(x.id)}" ${tplOf(g).id === x.id ? 'selected' : ''}>${esc(tplLabel(x))}</option>`).join('')}</select></label>` : ''}</div>
@@ -443,6 +444,8 @@ function render() {
       <div class="acts">${wa}<button class="btn sm" data-a="copy">${t('linkBtn')}</button><button class="btn sm" data-a="edit">${t('edit')}</button><button class="btn sm" data-a="del" aria-label="${t('delTitle')}">✕</button></div>
     </article>`;
   }).join('') || `<div class="empty">${guests.length ? t('emptyF') : t('empty')}</div>`;
+  document.querySelectorAll('.sel').forEach(c => c.onchange = () => { c.checked ? picked.add(c.value) : picked.delete(c.value); });
+  for (const id of [...picked]) if (!guests.some(g => g.id === id)) picked.delete(id);
   document.querySelectorAll('.tplPick').forEach(sel => sel.onchange = async () => {
     const d = defTpl(); try { await api('assign_template', { ids:[sel.dataset.id], template_id: sel.value === d.id ? null : sel.value }); load(); } catch (e) { toast(e.message) } });
   document.querySelectorAll('#rows [data-a]').forEach(b => b.addEventListener('click', () => act(b.dataset.a, b.closest('.g').dataset.id)));
@@ -552,7 +555,7 @@ $('testMe').onclick = () => dialog(t('testTitle'), `<label>${t('testAsk')}</labe
 
 /* ---------- misc ---------- */
 $('q').oninput = render; $('fSide').onchange = render; $('fGrp').onchange = render; $('fTpl').onchange = render;
-$('all').onchange = (e) => document.querySelectorAll('.sel').forEach(c => c.checked = e.target.checked);
+$('all').onchange = (e) => document.querySelectorAll('.sel').forEach(c => { c.checked = e.target.checked; c.checked ? picked.add(c.value) : picked.delete(c.value); });
 $('refresh').onclick = load;
 $('export').onclick = () => {
   const rows = guests.map(g => ({ Name:g.name, 'Invitation name':g.invite_name||'', Email:g.email||'', Phone:g.phone||'', Language:(g.lang||'en').toUpperCase(), Side:g.side||'', Group:g.grp||'',
