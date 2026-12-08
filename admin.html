@@ -87,7 +87,7 @@ if (location.protocol === 'http:' && !/^(localhost|127\.)/.test(location.hostnam
   details.panel summary::-webkit-details-marker { display:none }
   details.panel summary::after { content:"＋"; color:var(--gold) } details[open].panel summary::after { content:"－" }
   details.panel .body { padding-bottom:14px }
-  textarea, input[type=text], input[type=password], input[type=email], input[type=number], select { width:100%; padding:10px; border:1px solid var(--line); border-radius:8px; background:#fff; font-size:16px }
+  textarea, input[type=text], input[type=search], input[type=password], input[type=email], input[type=number], select { width:100%; padding:10px; border:1px solid var(--line); border-radius:8px; background:#fff; font-size:16px }
   textarea { min-height:90px; resize:vertical }
   label { display:block; margin:10px 0 4px; font-size:13px; color:var(--soft) }
   .drop { border:2px dashed var(--gold2); border-radius:10px; padding:16px; text-align:center; background:#fffdf7; cursor:pointer }
@@ -127,7 +127,7 @@ if (location.protocol === 'http:' && !/^(localhost|127\.)/.test(location.hostnam
 <style>
   .listhead { display:flex; align-items:center; gap:8px; margin:0 0 8px; flex-wrap:wrap }
   .listhead h2 { font:italic 400 24px 'Cardo', Georgia, serif; margin:0 }
-  .listhead input[type=text], .listhead select { width:auto; flex:1; max-width:220px; padding:8px }
+  .listhead input[type=search], .listhead select { width:auto; flex:1; max-width:220px; padding:8px }
   .guests { display:grid; gap:8px }
   .g { background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:12px 14px; display:grid;
        grid-template-columns:auto minmax(0,1.4fr) minmax(0,1.5fr) minmax(0,1.3fr) auto; gap:12px; align-items:center }
@@ -144,7 +144,7 @@ if (location.protocol === 'http:' && !/^(localhost|127\.)/.test(location.hostnam
 </style>
   <section>
     <div class="listhead"><h2 data-t="guests">Guests</h2>
-      <input type="text" id="q" data-tp="search" placeholder="Search name…">
+      <input type="search" id="q" name="guest-search" autocomplete="off" data-tp="search" placeholder="Search name…">
       <select id="fSide"></select><select id="fGrp"></select>
       <label style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="all"> <span data-t="selAll">Select all</span></label></div>
     <div class="guests" id="rows"></div>
@@ -461,6 +461,7 @@ $('loginBtn').onclick = async () => { KEY = $('key').value.trim(); try { await a
 $('eye').onclick = () => { const k = $('key'), show = k.type === 'password'; k.type = show ? 'text' : 'password'; $('eyeSlash').style.display = show ? '' : 'none'; k.focus(); };
 $('key').onkeydown = (e) => { if (e.key === 'Enter') $('loginBtn').click(); };
 function start() { $('login').style.display = 'none'; load(); clearInterval(timer); timer = setInterval(load, 30000); }
+$('q').value = '';
 applyLang();
 if (DEMO) { guests = demoData(); $('demoTag').hidden = false; $('logout').hidden = true; start(); }
 else if (KEY) api('list').then(start).catch(() => {});
