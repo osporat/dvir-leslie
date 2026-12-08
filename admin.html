@@ -107,13 +107,15 @@ if (location.protocol === 'http:' && !/^(localhost|127\.)/.test(location.hostnam
       <textarea id="bulk" placeholder="Cohen Family, cohen@gmail.com, +1 416 555 1234"></textarea>
       <p style="margin:8px 0 0"><button class="btn gold" id="addBtn" data-t="addBtn">Add to list</button> <span class="muted" id="addMsg"></span></p>
     </div></details>
-    <details class="panel"><summary data-t="msgTitle">Message wording</summary><div class="body">
+    <details class="panel" open><summary data-t="msgTitle">Message wording</summary><div class="body">
       <p class="muted" style="margin:0" data-t="msgHint">{name} is replaced with each guest's invitation name. In WhatsApp, {link} is replaced with their personal link.</p>
       <div id="ml-en">
         <label data-t="subj">Email subject</label><input type="text" id="subj" dir="ltr">
-        <label data-t="emsg">Email text</label><textarea id="emsg" dir="ltr"></textarea>
-        <label data-t="wmsg">WhatsApp message</label><textarea id="wmsg" dir="ltr"></textarea>
+        <label data-t="emsg">Email text</label><textarea id="emsg" dir="ltr" style="min-height:230px"></textarea>
+        <label data-t="wmsg">WhatsApp message</label><textarea id="wmsg" dir="ltr" style="min-height:200px"></textarea>
       </div>
+      <label data-t="preview">How the email looks</label>
+      <iframe id="mailPrev" title="Email preview" style="width:100%;height:520px;border:1px solid var(--line);border-radius:8px;background:#8e9c87"></iframe>
       
     </div></details>
   </section>
@@ -203,7 +205,7 @@ const T = {
     addTitle:'Add guests', upload:'Upload an Excel file', uploadHint:'Drag the file here, or click to choose (.xlsx or .csv)', colsHint:'Columns:', template:'Download the template',
     orPaste:'Or paste rows (Name, Email, Phone):', addBtn:'Add to list', msgTitle:'Message wording',
     msgHint:"{name} is replaced with each guest's invitation name. In WhatsApp, {link} is replaced with their personal link.",
-    subj:'Email subject', emsg:'Email text', wmsg:'WhatsApp message', sendUnsent:'✉ Email everyone not yet sent', sendSel:'Email selected', testMe:'Send me a test',
+    subj:'Email subject', preview:'How the email looks (example guest)', emsg:'Email text', wmsg:'WhatsApp message', sendUnsent:'✉ Email everyone not yet sent', sendSel:'Email selected', testMe:'Send me a test',
     guests:'Guests', search:'Search name…', selAll:'Select all', foot:'Refreshes every 30 seconds. "Watched to the end" means the video reached its last frame.',
     loginTitle:'Invitations', loginHint:'Control panel password (ADMIN_KEY)', pw:'Password', login:'Log in', ok:'OK', cancel:'Cancel',
     allSides:'All sides', allGroups:'All groups', bride:'Bride', groom:'Groom', people:'people', from:'Emails go out from ', noSender:'⚠️ Email sending is not set up yet',
@@ -219,7 +221,7 @@ const T = {
     addTitle:'הוספת אורחים', upload:'העלאת קובץ אקסל', uploadHint:'גררי את הקובץ לכאן, או לחצי לבחירה (‎.xlsx או ‎.csv)', colsHint:'עמודות:', template:'הורדת תבנית',
     orPaste:'או הדבקת שורות (שם, אימייל, טלפון):', addBtn:'הוספה לרשימה', msgTitle:'נוסחי ההודעות',
     msgHint:'‎{name}‎ יוחלף בשם ההזמנה של כל אורח. בוואטסאפ ‎{link}‎ יוחלף בקישור האישי.',
-    subj:'נושא המייל', emsg:'טקסט המייל', wmsg:'הודעת וואטסאפ', sendUnsent:'✉ שליחת מייל לכל מי שעוד לא קיבל', sendSel:'שליחה למסומנים', testMe:'מייל ניסיון לעצמי',
+    subj:'נושא המייל', preview:'כך המייל ייראה (אורח לדוגמה)', emsg:'טקסט המייל', wmsg:'הודעת וואטסאפ', sendUnsent:'✉ שליחת מייל לכל מי שעוד לא קיבל', sendSel:'שליחה למסומנים', testMe:'מייל ניסיון לעצמי',
     guests:'האורחים', search:'חיפוש שם…', selAll:'סימון הכול', foot:'מתרענן כל 30 שניות. "צפה עד הסוף" = הסרטון הגיע לסיומו.',
     loginTitle:'ניהול ההזמנות', loginHint:'סיסמת הניהול (ADMIN_KEY)', pw:'סיסמה', login:'כניסה', ok:'אישור', cancel:'ביטול',
     allSides:'כל הצדדים', allGroups:'כל הקבוצות', bride:'כלה', groom:'חתן', people:'אנשים', from:'מיילים נשלחים מ־', noSender:'⚠️ שליחת מיילים עוד לא הוגדרה',
@@ -258,6 +260,34 @@ const defaults = {
 };
 for (const k of Object.keys(defaults)) { $(k).value = store.get('std5_' + k, defaults[k]); $(k).oninput = () => store.set('std5_' + k, $(k).value); }
 
+
+
+/* ---------- live email preview (same layout the server sends) ---------- */
+function mailHtml(message, link) {
+  const serif = "'Cardo',Georgia,'Times New Roman',serif";
+  const paras = message.replace(/\r/g, '').split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+  let greet = '', sign = '';
+  if (paras.length > 1 && !paras[0].includes('\n') && paras[0].length < 70) greet = paras.shift();
+  if (paras.length > 1 && paras[paras.length - 1].length < 60) sign = paras.pop();
+  const body = paras.map(p => `<p style="margin:0 0 16px">${esc(p).replace(/\n/g, '<br>')}</p>`).join('');
+  return `<!doctype html><html><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Cardo:ital@0;1&display=swap" rel="stylesheet"></head><body style="margin:0;background:#8e9c87">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#8e9c87"><tr><td align="center" style="padding:24px 10px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fbf8f1;border:1px solid #d9c79b"><tr><td style="padding:10px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e6dcc5">
+<tr><td align="center" style="padding:40px 28px 0;font-family:${serif};font-size:13px;letter-spacing:5px;color:#a9843a">SAVE THE DATE</td></tr>
+<tr><td align="center" style="padding:12px 0 0"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="width:60px;border-top:1px solid #c9a65c;font-size:0;line-height:0">&nbsp;</td></tr></table></td></tr>
+<tr><td align="center" style="padding:30px 28px 0;text-align:center;font-family:${serif};color:#3f3524;font-size:18px;line-height:1.7">${greet ? `<p style="margin:0 0 18px;font-style:italic;font-size:22px">${esc(greet)}</p>` : ''}${body}</td></tr>
+<tr><td align="center" style="padding:14px 20px 8px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:#a9843a"><a href="${link}" target="_blank" style="display:inline-block;padding:15px 26px;font-family:${serif};font-size:15px;letter-spacing:2px;white-space:nowrap;color:#fff;text-decoration:none">OPEN YOUR INVITATION</a></td></tr></table></td></tr>
+<tr><td align="center" style="padding:6px 20px 0;font-family:${serif};font-style:italic;font-size:14px;color:#857553">Best viewed with the sound on</td></tr>
+${sign ? `<tr><td align="center" style="padding:30px 24px 44px;font-family:${serif};font-style:italic;font-size:20px;line-height:1.5;color:#3f3524">${esc(sign).replace(/\n/g, '<br>')}</td></tr>` : '<tr><td style="padding:0 0 40px"></td></tr>'}
+</table></td></tr></table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px"><tr><td align="center" style="padding:16px 24px 0;font-family:Arial,sans-serif;font-size:12px;line-height:1.5;color:#eef1ea">If the button doesn't open, copy this link:<br><span style="color:#fff;text-decoration:underline">${link}</span></td></tr></table>
+</td></tr></table></body></html>`;
+}
+function updatePreview() {
+  const g = guests[0] || { name:'Cohen Family', token:'example' };
+  $('mailPrev').srcdoc = mailHtml($('emsg').value.replace(/\{name\}/g, who(g)), link(g));
+}
+$('emsg').addEventListener('input', updatePreview);
 
 /* ---------- sample guests for the preview ---------- */
 function demoData() {
@@ -349,7 +379,7 @@ function render() {
 let senderText = '';
 function setSender() { if (senderText) $('sender').innerHTML = senderText === 'none' ? t('noSender') : t('from') + '<bdi dir="ltr">' + esc(senderText) + '</bdi>'; }
 async function load() {
-  try { const j = await api('list'); guests = j.guests; senderText = j.sender === 'none' ? 'none' : j.sender.replace(/^(gmail|resend):/, ''); setSender(); render(); }
+  try { const j = await api('list'); guests = j.guests; senderText = j.sender === 'none' ? 'none' : j.sender.replace(/^(gmail|resend):/, ''); setSender(); render(); updatePreview(); }
   catch (e) { toast(e.message) }
 }
 
@@ -462,7 +492,7 @@ $('eye').onclick = () => { const k = $('key'), show = k.type === 'password'; k.t
 $('key').onkeydown = (e) => { if (e.key === 'Enter') $('loginBtn').click(); };
 function start() { $('login').style.display = 'none'; load(); clearInterval(timer); timer = setInterval(load, 30000); }
 $('q').value = '';
-applyLang();
+applyLang(); updatePreview();
 if (DEMO) { guests = demoData(); $('demoTag').hidden = false; $('logout').hidden = true; start(); }
 else if (KEY) api('list').then(start).catch(() => {});
 }
