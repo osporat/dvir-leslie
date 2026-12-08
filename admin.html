@@ -94,10 +94,20 @@ if (location.protocol === 'http:' && !/^(localhost|127\.)/.test(location.hostnam
   .drop.over { background:#fff3d6 }
   .tabs { display:flex; gap:6px; margin:4px 0 2px } .tabs button { border:1px solid var(--line); background:#fff; border-radius:6px; padding:5px 10px; cursor:pointer } .tabs button.on { background:var(--gold); color:#fff; border-color:var(--gold) }
   .tplbar { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin:10px 0 0 } .tplbar select { width:auto; flex:1; min-width:160px }
+  .leftcol { display:grid; gap:12px; align-content:start }
+  .gal { padding:12px 14px; background:var(--paper); border:1px solid var(--line); border-radius:12px } .gal h3 { margin:0 0 2px; font-size:15px }
+  #gallery { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:8px }
+  .wcard { text-align:start; background:#fff; border:1px solid var(--line); border-radius:10px; padding:10px 12px; cursor:pointer; font:inherit; color:inherit; display:flex; flex-direction:column; gap:4px }
+  .wcard:hover { border-color:var(--gold2) } .wcard.on { outline:2px solid var(--gold); background:#fffdf7 }
+  .wcard b { font-size:14px } .wcard .def { font-size:11px; color:#fff; background:var(--sage); border-radius:8px; padding:0 6px; margin-inline-start:6px; font-weight:600 }
+  .wcard .snip { font:italic 13px/1.45 'Cardo', Georgia, serif; color:#5a4d33; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden }
+  .wcard .sig { font:italic 12px/1.35 'Cardo', Georgia, serif; color:var(--gold); white-space:pre-line }
+  .wcard .cnt { font-size:12px; color:var(--soft) }
   .send { background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:16px; display:flex; gap:8px; flex-wrap:wrap; align-items:center }
   table.pre { width:100%; border-collapse:collapse; font-size:13px; margin-top:10px } table.pre td, table.pre th { border-bottom:1px solid var(--line); padding:4px 6px; text-align:start }
 </style>
   <section class="tools">
+    <div class="leftcol">
     <details class="panel" open><summary data-t="addTitle">Add guests</summary><div class="body">
       <div class="drop" id="drop"><b data-t="upload">Upload an Excel file</b><div class="muted" data-t="uploadHint">Drag the file here, or click to choose (.xlsx or .csv)</div>
         <input type="file" id="file" accept=".xlsx,.xls,.csv" hidden></div>
@@ -108,6 +118,8 @@ if (location.protocol === 'http:' && !/^(localhost|127\.)/.test(location.hostnam
       <textarea id="bulk" placeholder="Cohen Family, cohen@gmail.com, +1 416 555 1234"></textarea>
       <p style="margin:8px 0 0"><button class="btn gold" id="addBtn" data-t="addBtn">Add to list</button> <span class="muted" id="addMsg"></span></p>
     </div></details>
+    <section class="panel gal"><h3 data-t="galTitle">Saved wordings</h3><p class="muted" style="margin:0 0 8px" data-t="galHint">Click a wording to open it on the right.</p><div id="gallery"></div></section>
+    </div>
     <details class="panel" open><summary data-t="msgTitle">Message wording</summary><div class="body">
       <p class="muted" style="margin:0" data-t="msgHint">{name} is replaced with each guest's invitation name. In WhatsApp, {link} is replaced with their personal link.</p>
       <div class="tplbar">
@@ -219,7 +231,7 @@ const T = {
     addTitle:'Add guests', upload:'Upload an Excel file', uploadHint:'Drag the file here, or click to choose (.xlsx or .csv)', colsHint:'Columns:', template:'Download the template',
     orPaste:'Or paste rows (Name, Email, Phone):', addBtn:'Add to list', msgTitle:'Message wording',
     msgHint:"{name} is replaced with each guest's invitation name. In WhatsApp, {link} is replaced with their personal link.",
-    subj:'Email subject', tplName:'Wording name', tplSave:'Save', tplNew:'Save as new…', tplDef:'Make default', tplDel:'Delete', isDef:' (default)', unsaved:'● Unsaved changes', savedOk:'Saved ✓', newTitle:'Save as a new wording', newAsk:'Name for the new wording', delTplAsk:(n) => `Delete the wording <b>${n}</b>? Guests using it will get the default.`, cantDel:'The default wording cannot be deleted', assignLbl:'Wording for selected:', assignBtn:'Apply', assigned:(n) => `Wording set for ${n} guests`, noneSel:'Select guests first (tick the boxes)', f_tpl:'Wording', allTpl:'All wordings', defTpl:'Default', unknownTpl:(n) => `Wording not found: ${n} (they get the default)`, preview:'How the email looks (example guest)', emsg:'Email text', wmsg:'WhatsApp message', sendUnsent:'✉ Email everyone not yet sent', sendSel:'Email selected', testMe:'Send me a test',
+    subj:'Email subject', galTitle:'Saved wordings', galHint:'Click a wording to open it on the right.', usedBy:(n) => n === 1 ? '1 guest' : `${n} guests`, defBadge:'default', tplName:'Wording name', tplSave:'Save', tplNew:'Save as new…', tplDef:'Make default', tplDel:'Delete', isDef:' (default)', unsaved:'● Unsaved changes', savedOk:'Saved ✓', newTitle:'Save as a new wording', newAsk:'Name for the new wording', delTplAsk:(n) => `Delete the wording <b>${n}</b>? Guests using it will get the default.`, cantDel:'The default wording cannot be deleted', assignLbl:'Wording for selected:', assignBtn:'Apply', assigned:(n) => `Wording set for ${n} guests`, noneSel:'Select guests first (tick the boxes)', f_tpl:'Wording', allTpl:'All wordings', defTpl:'Default', unknownTpl:(n) => `Wording not found: ${n} (they get the default)`, preview:'How the email looks (example guest)', emsg:'Email text', wmsg:'WhatsApp message', sendUnsent:'✉ Email everyone not yet sent', sendSel:'Email selected', testMe:'Send me a test',
     guests:'Guests', search:'Search name…', selAll:'Select all', foot:'Refreshes every 30 seconds. "Watched to the end" means the video reached its last frame.',
     loginTitle:'Invitations', loginHint:'Control panel password (ADMIN_KEY)', pw:'Password', login:'Log in', ok:'OK', cancel:'Cancel',
     allSides:'All sides', allGroups:'All groups', bride:'Bride', groom:'Groom', people:'people', from:'Emails go out from ', noSender:'⚠️ Email sending is not set up yet',
@@ -235,7 +247,7 @@ const T = {
     addTitle:'הוספת אורחים', upload:'העלאת קובץ אקסל', uploadHint:'גררי את הקובץ לכאן, או לחצי לבחירה (‎.xlsx או ‎.csv)', colsHint:'עמודות:', template:'הורדת תבנית',
     orPaste:'או הדבקת שורות (שם, אימייל, טלפון):', addBtn:'הוספה לרשימה', msgTitle:'נוסחי ההודעות',
     msgHint:'‎{name}‎ יוחלף בשם ההזמנה של כל אורח. בוואטסאפ ‎{link}‎ יוחלף בקישור האישי.',
-    subj:'נושא המייל', tplName:'שם הנוסח', tplSave:'שמירה', tplNew:'שמירה כנוסח חדש…', tplDef:'קביעה כברירת מחדל', tplDel:'מחיקה', isDef:' (ברירת מחדל)', unsaved:'● יש שינויים שלא נשמרו', savedOk:'נשמר ✓', newTitle:'שמירה כנוסח חדש', newAsk:'שם לנוסח החדש', delTplAsk:(n) => `למחוק את הנוסח <b>${n}</b>? אורחים שמשויכים אליו יקבלו את ברירת המחדל.`, cantDel:'אי אפשר למחוק את נוסח ברירת המחדל', assignLbl:'נוסח למסומנים:', assignBtn:'החלה', assigned:(n) => `הנוסח עודכן ל־${n} אורחים`, noneSel:'קודם מסמנים אורחים (בתיבות הסימון)', f_tpl:'נוסח', allTpl:'כל הנוסחים', defTpl:'ברירת מחדל', unknownTpl:(n) => `לא נמצא נוסח: ${n} (יקבלו את ברירת המחדל)`, preview:'כך המייל ייראה (אורח לדוגמה)', emsg:'טקסט המייל', wmsg:'הודעת וואטסאפ', sendUnsent:'✉ שליחת מייל לכל מי שעוד לא קיבל', sendSel:'שליחה למסומנים', testMe:'מייל ניסיון לעצמי',
+    subj:'נושא המייל', galTitle:'נוסחים שמורים', galHint:'לחיצה על נוסח פותחת אותו מימין.', usedBy:(n) => n === 1 ? 'אורח אחד' : `${n} אורחים`, defBadge:'ברירת מחדל', tplName:'שם הנוסח', tplSave:'שמירה', tplNew:'שמירה כנוסח חדש…', tplDef:'קביעה כברירת מחדל', tplDel:'מחיקה', isDef:' (ברירת מחדל)', unsaved:'● יש שינויים שלא נשמרו', savedOk:'נשמר ✓', newTitle:'שמירה כנוסח חדש', newAsk:'שם לנוסח החדש', delTplAsk:(n) => `למחוק את הנוסח <b>${n}</b>? אורחים שמשויכים אליו יקבלו את ברירת המחדל.`, cantDel:'אי אפשר למחוק את נוסח ברירת המחדל', assignLbl:'נוסח למסומנים:', assignBtn:'החלה', assigned:(n) => `הנוסח עודכן ל־${n} אורחים`, noneSel:'קודם מסמנים אורחים (בתיבות הסימון)', f_tpl:'נוסח', allTpl:'כל הנוסחים', defTpl:'ברירת מחדל', unknownTpl:(n) => `לא נמצא נוסח: ${n} (יקבלו את ברירת המחדל)`, preview:'כך המייל ייראה (אורח לדוגמה)', emsg:'טקסט המייל', wmsg:'הודעת וואטסאפ', sendUnsent:'✉ שליחת מייל לכל מי שעוד לא קיבל', sendSel:'שליחה למסומנים', testMe:'מייל ניסיון לעצמי',
     guests:'האורחים', search:'חיפוש שם…', selAll:'סימון הכול', foot:'מתרענן כל 30 שניות. "צפה עד הסוף" = הסרטון הגיע לסיומו.',
     loginTitle:'ניהול ההזמנות', loginHint:'סיסמת הניהול (ADMIN_KEY)', pw:'סיסמה', login:'כניסה', ok:'אישור', cancel:'ביטול',
     allSides:'כל הצדדים', allGroups:'כל הקבוצות', bride:'כלה', groom:'חתן', people:'אנשים', from:'מיילים נשלחים מ־', noSender:'⚠️ שליחת מיילים עוד לא הוגדרה',
@@ -280,10 +292,18 @@ function fillTplLists() {
   $('fTpl').innerHTML = `<option value="">${t('allTpl')}</option>` + templates.map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
   $('fTpl').value = templates.find(x => x.id === kf) ? kf : ''; $('fTpl').hidden = templates.length < 2;
 }
+function renderGallery() {
+  const parts = (x) => { const p = (x.email || '').replace(/\r/g,'').split(/\n\s*\n/).map(z => z.trim()).filter(Boolean);
+    const sig = p.length > 2 ? p.pop() : ''; if (p.length > 1) p.shift(); return { snip:p.join(' ').replace(/\{name\}/g,''), sig }; };
+  $('gallery').innerHTML = templates.map(x => { const { snip, sig } = parts(x), n = guests.filter(g => tplOf(g).id === x.id).length;
+    return `<button class="wcard ${x.id === curTpl ? 'on' : ''}" data-id="${esc(x.id)}"><b>${esc(x.name)}${x.is_default ? `<span class="def">${t('defBadge')}</span>` : ''}</b>
+      <span class="snip">${esc(snip)}</span><span class="sig">${esc(sig)}</span><span class="cnt">${t('usedBy', n)}</span></button>`; }).join('');
+  document.querySelectorAll('.wcard').forEach(b => b.onclick = () => { curTpl = b.dataset.id; $('tplSel').value = curTpl; showTpl(); });
+}
 function showTpl() {
   const x = templates.find(y => y.id === curTpl) || {};
   $('tplName').value = x.name || ''; $('subj').value = x.subject || ''; $('emsg').value = x.email || ''; $('wmsg').value = x.whatsapp || '';
-  dirty = false; $('tplState').textContent = ''; $('tplDef').disabled = !!x.is_default; $('tplDel').disabled = !!x.is_default; updatePreview();
+  dirty = false; $('tplState').textContent = ''; renderGallery(); $('tplDef').disabled = !!x.is_default; $('tplDel').disabled = !!x.is_default; updatePreview();
 }
 const editorVals = () => ({ name:$('tplName').value.trim() || 'Untitled', subject:$('subj').value, email:$('emsg').value, whatsapp:$('wmsg').value });
 ['tplName','subj','emsg','wmsg'].forEach(k => $(k).addEventListener('input', () => { dirty = true; $('tplState').textContent = t('unsaved'); }));
@@ -389,7 +409,7 @@ function fillFilters() {
   $('fSide').hidden = !sides.length; $('fGrp').hidden = !grps.length;
 }
 function render() {
-  fillFilters();
+  fillFilters(); renderGallery();
   const n = { none:0, sent:0, open:0, play:0, done:0 }; guests.forEach(g => n[status(g)]++);
   const tot = guests.length || 1, ppl = guests.reduce((a, g) => a + (Number(g.party_size) || 0), 0);
   const cards = [['all', t('all'), guests.length, '#c9a65c', ppl ? `${ppl} ${t('people')}` : ''], ...Object.keys(ST).map(k => [k, t(k), n[k], ST[k][0], ''])];
