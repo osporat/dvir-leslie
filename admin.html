@@ -91,7 +91,7 @@
       <div class="drop" id="drop"><b data-t="upload">Upload an Excel file</b><div class="muted" data-t="uploadHint">Drag the file here, or click to choose (.xlsx or .csv)</div>
         <input type="file" id="file" accept=".xlsx,.xls,.csv" hidden></div>
       <p class="muted" style="margin:8px 0 0"><span data-t="colsHint">Columns:</span> <b>Name, Invitation name, Email, Phone, Language, Side, Group, Guests, Notes</b>.
-        <a href="#" id="tmpl" data-t="template">Download the template</a></p>
+        <a href="guest-list-template.xlsx" download="guest-list-template.xlsx" id="tmpl" data-t="template">Download the template</a></p>
       <div id="preview"></div>
       <label data-t="orPaste">Or paste rows (Name, Email, Phone):</label>
       <textarea id="bulk" placeholder="Cohen Family, cohen@gmail.com, +1 416 555 1234"></textarea>
@@ -406,13 +406,6 @@ $('file').onchange = (e) => { e.target.files[0] && readFile(e.target.files[0]); 
 $('drop').ondragover = (e) => { e.preventDefault(); $('drop').classList.add('over') };
 $('drop').ondragleave = () => $('drop').classList.remove('over');
 $('drop').ondrop = (e) => { e.preventDefault(); $('drop').classList.remove('over'); e.dataTransfer.files[0] && readFile(e.dataTransfer.files[0]) };
-$('tmpl').onclick = (e) => {
-  e.preventDefault();
-  const ws = XLSX.utils.aoa_to_sheet([['Name','Invitation name','Email','Phone','Language','Side','Group','Guests','Notes'],
-    ['David Moshe','Cohen Family','cohen@example.com','+1 416 555 1234','EN','Groom','Family',4,''],
-    ['דודה רחל','רחל ומשה','','+972 52 555 1234','HE','Bride','Family',2,'']]);
-  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Guests'); XLSX.writeFile(wb, 'guest-list-template.xlsx');
-};
 function parseBulk(txt) {
   return txt.split(/\n/).map(l => l.trim()).filter(Boolean).map(l => {
     const p = l.split(/\t|,/).map(x => x.trim()), rest = p.slice(1);
@@ -457,7 +450,9 @@ $('export').onclick = () => {
   const rows = guests.map(g => ({ Name:g.name, 'Invitation name':g.invite_name||'', Email:g.email||'', Phone:g.phone||'', Language:(g.lang||'en').toUpperCase(), Side:g.side||'', Group:g.grp||'',
     Guests:g.party_size||'', Status:t(status(g)), 'Watched %':Math.round((g.max_progress||0)*100), Opens:g.open_count||0, 'Email sent':g.email_sent_at||'', 'WhatsApp sent':g.wa_sent_at||'',
     'First opened':g.first_open_at||'', Completed:g.completed_at||'', Notes:g.note||'', Link:link(g) }));
-  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Status'); XLSX.writeFile(wb, 'save-the-date-status.xlsx');
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Status'); const blob = new Blob([XLSX.write(wb, { bookType:'xlsx', type:'array' })], { type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'save-the-date-status.xlsx';
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 60000);
 };
 function logout() { store.set('stdKey', ''); KEY = ''; $('login').style.display = 'grid'; clearInterval(timer); }
 $('logout').onclick = logout;
