@@ -253,10 +253,10 @@ function status(g) {
 /* ---------- message wording ---------- */
 const defaults = {
   subj: 'Save the Date · Dvir & Leslie',
-  emsg: 'Dear {name},\n\nTogether with their families,\nDvir Porat and Leslie Dadouch\nkindly request that you save the date\nfor their wedding.\n\nPlease open your invitation below.\n\nWith warm regards,\nDvir & Leslie',
-  wmsg: 'Dear {name},\n\nTogether with their families, Dvir Porat and Leslie Dadouch kindly request that you save the date for their wedding.\n\nPlease open your invitation (best viewed with the sound on):\n{link}\n\nWith warm regards,\nDvir & Leslie'
+  emsg: 'Dear {name},\n\nTogether with our families,\nwe are delighted to ask you\nto save the date for our wedding.\n\nIt would mean so much to celebrate with you.\nYour invitation is waiting below.\n\nWith love,\nDvir & Leslie',
+  wmsg: 'Dear {name},\n\nTogether with our families, we are delighted to ask you to save the date for our wedding.\nIt would mean so much to celebrate with you.\n\nYour invitation (best viewed with the sound on):\n{link}\n\nWith love,\nDvir & Leslie'
 };
-for (const k of Object.keys(defaults)) { $(k).value = store.get('std3_' + k, defaults[k]); $(k).oninput = () => store.set('std3_' + k, $(k).value); }
+for (const k of Object.keys(defaults)) { $(k).value = store.get('std4_' + k, defaults[k]); $(k).oninput = () => store.set('std4_' + k, $(k).value); }
 
 
 /* ---------- sample guests for the preview ---------- */
