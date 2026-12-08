@@ -22,6 +22,13 @@
   .btn.sm { padding:6px 10px; min-height:34px; font-size:13px }
   .muted { color:var(--soft); font-size:13px }
 </style>
+<script>
+/* opened over plain http (downloads get blocked): move to https once the secure address answers */
+if (location.protocol === 'http:' && !/^(localhost|127\.)/.test(location.hostname)) {
+  const u = 'https://' + location.host + location.pathname + location.search + location.hash;
+  fetch('https://' + location.host + '/seal.png', { method:'HEAD', cache:'no-store' }).then(() => location.replace(u)).catch(() => {});
+}
+</script>
 </head>
 <body>
 

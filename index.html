@@ -61,6 +61,13 @@
   #preview button { font:12px Georgia, serif; padding:8px 10px; border:1px solid var(--gold2); background:rgba(248,244,234,.92); color:var(--ink); cursor:pointer }
   #preview button.on { background:var(--gold); color:#fff }
 </style>
+<script>
+/* opened over plain http (downloads get blocked): move to https once the secure address answers */
+if (location.protocol === 'http:' && !/^(localhost|127\.)/.test(location.hostname)) {
+  const u = 'https://' + location.host + location.pathname + location.search + location.hash;
+  fetch('https://' + location.host + '/seal.png', { method:'HEAD', cache:'no-store' }).then(() => location.replace(u)).catch(() => {});
+}
+</script>
 </head>
 <body>
 <div id="stage"><video id="v" playsinline preload="auto"></video></div>
