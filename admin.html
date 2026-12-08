@@ -93,6 +93,7 @@ if (location.protocol === 'http:' && !/^(localhost|127\.)/.test(location.hostnam
   .drop { border:2px dashed var(--gold2); border-radius:10px; padding:16px; text-align:center; background:#fffdf7; cursor:pointer }
   .drop.over { background:#fff3d6 }
   .tabs { display:flex; gap:6px; margin:4px 0 2px } .tabs button { border:1px solid var(--line); background:#fff; border-radius:6px; padding:5px 10px; cursor:pointer } .tabs button.on { background:var(--gold); color:#fff; border-color:var(--gold) }
+  .tplbar { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin:10px 0 0 } .tplbar select { width:auto; flex:1; min-width:160px }
   .send { background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:16px; display:flex; gap:8px; flex-wrap:wrap; align-items:center }
   table.pre { width:100%; border-collapse:collapse; font-size:13px; margin-top:10px } table.pre td, table.pre th { border-bottom:1px solid var(--line); padding:4px 6px; text-align:start }
 </style>
@@ -100,7 +101,7 @@ if (location.protocol === 'http:' && !/^(localhost|127\.)/.test(location.hostnam
     <details class="panel" open><summary data-t="addTitle">Add guests</summary><div class="body">
       <div class="drop" id="drop"><b data-t="upload">Upload an Excel file</b><div class="muted" data-t="uploadHint">Drag the file here, or click to choose (.xlsx or .csv)</div>
         <input type="file" id="file" accept=".xlsx,.xls,.csv" hidden></div>
-      <p class="muted" style="margin:8px 0 0"><span data-t="colsHint">Columns:</span> <b>Name, Invitation name, Email, Phone, Language, Side, Group, Guests, Notes</b>.
+      <p class="muted" style="margin:8px 0 0"><span data-t="colsHint">Columns:</span> <b>Name, Invitation name, Email, Phone, Side, Group, Guests, Notes, Wording</b>.
         <a href="guest-list-template.xlsx" download="guest-list-template.xlsx" id="tmpl" data-t="template">Download the template</a></p>
       <div id="preview"></div>
       <label data-t="orPaste">Or paste rows (Name, Email, Phone):</label>
@@ -109,7 +110,16 @@ if (location.protocol === 'http:' && !/^(localhost|127\.)/.test(location.hostnam
     </div></details>
     <details class="panel" open><summary data-t="msgTitle">Message wording</summary><div class="body">
       <p class="muted" style="margin:0" data-t="msgHint">{name} is replaced with each guest's invitation name. In WhatsApp, {link} is replaced with their personal link.</p>
+      <div class="tplbar">
+        <select id="tplSel" aria-label="Wording"></select>
+        <button class="btn sm gold" id="tplSave" data-t="tplSave">Save</button>
+        <button class="btn sm" id="tplNew" data-t="tplNew">Save as new…</button>
+        <button class="btn sm" id="tplDef" data-t="tplDef">Make default</button>
+        <button class="btn sm" id="tplDel" data-t="tplDel">Delete</button>
+        <span class="muted" id="tplState"></span>
+      </div>
       <div id="ml-en">
+        <label data-t="tplName">Wording name</label><input type="text" id="tplName" dir="auto">
         <label data-t="subj">Email subject</label><input type="text" id="subj" dir="ltr">
         <label data-t="emsg">Email text</label><textarea id="emsg" dir="ltr" style="min-height:230px"></textarea>
         <label data-t="wmsg">WhatsApp message</label><textarea id="wmsg" dir="ltr" style="min-height:200px"></textarea>
@@ -124,6 +134,10 @@ if (location.protocol === 'http:' && !/^(localhost|127\.)/.test(location.hostnam
     <button class="btn" id="sendSel" data-t="sendSel">Email selected</button>
     <button class="btn" id="testMe" data-t="testMe">Send me a test</button>
     <span class="muted" id="sendMsg"></span>
+    <span style="flex:1"></span>
+    <span class="muted" data-t="assignLbl">Wording for selected:</span>
+    <select id="assignSel" style="width:auto"></select>
+    <button class="btn" id="assignBtn" data-t="assignBtn">Apply</button>
   </section>
 
 <style>
@@ -147,7 +161,7 @@ if (location.protocol === 'http:' && !/^(localhost|127\.)/.test(location.hostnam
   <section>
     <div class="listhead"><h2 data-t="guests">Guests</h2>
       <input type="search" id="q" name="guest-search" autocomplete="off" data-tp="search" placeholder="Search name…">
-      <select id="fSide"></select><select id="fGrp"></select>
+      <select id="fSide"></select><select id="fGrp"></select><select id="fTpl"></select>
       <label style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="all"> <span data-t="selAll">Select all</span></label></div>
     <div class="guests" id="rows"></div>
     <p class="muted" data-t="foot">Refreshes every 30 seconds. "Watched to the end" means the video reached its last frame.</p>
@@ -205,7 +219,7 @@ const T = {
     addTitle:'Add guests', upload:'Upload an Excel file', uploadHint:'Drag the file here, or click to choose (.xlsx or .csv)', colsHint:'Columns:', template:'Download the template',
     orPaste:'Or paste rows (Name, Email, Phone):', addBtn:'Add to list', msgTitle:'Message wording',
     msgHint:"{name} is replaced with each guest's invitation name. In WhatsApp, {link} is replaced with their personal link.",
-    subj:'Email subject', preview:'How the email looks (example guest)', emsg:'Email text', wmsg:'WhatsApp message', sendUnsent:'✉ Email everyone not yet sent', sendSel:'Email selected', testMe:'Send me a test',
+    subj:'Email subject', tplName:'Wording name', tplSave:'Save', tplNew:'Save as new…', tplDef:'Make default', tplDel:'Delete', isDef:' (default)', unsaved:'● Unsaved changes', savedOk:'Saved ✓', newTitle:'Save as a new wording', newAsk:'Name for the new wording', delTplAsk:(n) => `Delete the wording <b>${n}</b>? Guests using it will get the default.`, cantDel:'The default wording cannot be deleted', assignLbl:'Wording for selected:', assignBtn:'Apply', assigned:(n) => `Wording set for ${n} guests`, noneSel:'Select guests first (tick the boxes)', f_tpl:'Wording', allTpl:'All wordings', defTpl:'Default', unknownTpl:(n) => `Wording not found: ${n} (they get the default)`, preview:'How the email looks (example guest)', emsg:'Email text', wmsg:'WhatsApp message', sendUnsent:'✉ Email everyone not yet sent', sendSel:'Email selected', testMe:'Send me a test',
     guests:'Guests', search:'Search name…', selAll:'Select all', foot:'Refreshes every 30 seconds. "Watched to the end" means the video reached its last frame.',
     loginTitle:'Invitations', loginHint:'Control panel password (ADMIN_KEY)', pw:'Password', login:'Log in', ok:'OK', cancel:'Cancel',
     allSides:'All sides', allGroups:'All groups', bride:'Bride', groom:'Groom', people:'people', from:'Emails go out from ', noSender:'⚠️ Email sending is not set up yet',
@@ -221,7 +235,7 @@ const T = {
     addTitle:'הוספת אורחים', upload:'העלאת קובץ אקסל', uploadHint:'גררי את הקובץ לכאן, או לחצי לבחירה (‎.xlsx או ‎.csv)', colsHint:'עמודות:', template:'הורדת תבנית',
     orPaste:'או הדבקת שורות (שם, אימייל, טלפון):', addBtn:'הוספה לרשימה', msgTitle:'נוסחי ההודעות',
     msgHint:'‎{name}‎ יוחלף בשם ההזמנה של כל אורח. בוואטסאפ ‎{link}‎ יוחלף בקישור האישי.',
-    subj:'נושא המייל', preview:'כך המייל ייראה (אורח לדוגמה)', emsg:'טקסט המייל', wmsg:'הודעת וואטסאפ', sendUnsent:'✉ שליחת מייל לכל מי שעוד לא קיבל', sendSel:'שליחה למסומנים', testMe:'מייל ניסיון לעצמי',
+    subj:'נושא המייל', tplName:'שם הנוסח', tplSave:'שמירה', tplNew:'שמירה כנוסח חדש…', tplDef:'קביעה כברירת מחדל', tplDel:'מחיקה', isDef:' (ברירת מחדל)', unsaved:'● יש שינויים שלא נשמרו', savedOk:'נשמר ✓', newTitle:'שמירה כנוסח חדש', newAsk:'שם לנוסח החדש', delTplAsk:(n) => `למחוק את הנוסח <b>${n}</b>? אורחים שמשויכים אליו יקבלו את ברירת המחדל.`, cantDel:'אי אפשר למחוק את נוסח ברירת המחדל', assignLbl:'נוסח למסומנים:', assignBtn:'החלה', assigned:(n) => `הנוסח עודכן ל־${n} אורחים`, noneSel:'קודם מסמנים אורחים (בתיבות הסימון)', f_tpl:'נוסח', allTpl:'כל הנוסחים', defTpl:'ברירת מחדל', unknownTpl:(n) => `לא נמצא נוסח: ${n} (יקבלו את ברירת המחדל)`, preview:'כך המייל ייראה (אורח לדוגמה)', emsg:'טקסט המייל', wmsg:'הודעת וואטסאפ', sendUnsent:'✉ שליחת מייל לכל מי שעוד לא קיבל', sendSel:'שליחה למסומנים', testMe:'מייל ניסיון לעצמי',
     guests:'האורחים', search:'חיפוש שם…', selAll:'סימון הכול', foot:'מתרענן כל 30 שניות. "צפה עד הסוף" = הסרטון הגיע לסיומו.',
     loginTitle:'ניהול ההזמנות', loginHint:'סיסמת הניהול (ADMIN_KEY)', pw:'סיסמה', login:'כניסה', ok:'אישור', cancel:'ביטול',
     allSides:'כל הצדדים', allGroups:'כל הקבוצות', bride:'כלה', groom:'חתן', people:'אנשים', from:'מיילים נשלחים מ־', noSender:'⚠️ שליחת מיילים עוד לא הוגדרה',
@@ -252,13 +266,41 @@ function status(g) {
   return 'none';
 }
 
-/* ---------- message wording ---------- */
-const defaults = {
-  subj: 'Save the Date · Dvir & Leslie',
-  emsg: "Dear {name},\n\nWe're so happy to share that we're getting married!\nHaving you there with us would make our day complete.\n\nPlease save the date!\n\nWith love,\nDvir & Leslie",
-  wmsg: "Dear {name},\n\nWe're so happy to share that we're getting married!\nHaving you there with us would make our day complete.\n\nPlease save the date!\n{link}\n\nWith love,\nDvir & Leslie"
+/* ---------- message wording (saved on the server, shared by everyone) ---------- */
+let templates = [], curTpl = null, dirty = false;
+const defTpl = () => templates.find(x => x.is_default) || templates[0] || {};
+const tplOf = (g) => templates.find(x => x.id === g.template_id) || defTpl();
+const tplLabel = (x) => (x.name || '') + (x.is_default ? t('isDef') : '');
+function fillTplLists() {
+  const opts = templates.map(x => `<option value="${esc(x.id)}">${esc(tplLabel(x))}</option>`).join('');
+  $('tplSel').innerHTML = opts; $('assignSel').innerHTML = opts;
+  if (!templates.find(x => x.id === curTpl)) curTpl = defTpl().id || null;
+  $('tplSel').value = curTpl || '';
+  const kf = $('fTpl').value;
+  $('fTpl').innerHTML = `<option value="">${t('allTpl')}</option>` + templates.map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
+  $('fTpl').value = templates.find(x => x.id === kf) ? kf : ''; $('fTpl').hidden = templates.length < 2;
+}
+function showTpl() {
+  const x = templates.find(y => y.id === curTpl) || {};
+  $('tplName').value = x.name || ''; $('subj').value = x.subject || ''; $('emsg').value = x.email || ''; $('wmsg').value = x.whatsapp || '';
+  dirty = false; $('tplState').textContent = ''; $('tplDef').disabled = !!x.is_default; $('tplDel').disabled = !!x.is_default; updatePreview();
+}
+const editorVals = () => ({ name:$('tplName').value.trim() || 'Untitled', subject:$('subj').value, email:$('emsg').value, whatsapp:$('wmsg').value });
+['tplName','subj','emsg','wmsg'].forEach(k => $(k).addEventListener('input', () => { dirty = true; $('tplState').textContent = t('unsaved'); }));
+$('tplSel').onchange = () => { curTpl = $('tplSel').value; showTpl(); };
+$('tplSave').onclick = async () => { try { await api('save_template', { template:{ id:curTpl, ...editorVals() } }); await load(true); $('tplState').textContent = t('savedOk'); } catch (e) { toast(e.message) } };
+$('tplNew').onclick = () => dialog(t('newTitle'), `<label>${t('newAsk')}</label><input type="text" id="nName" dir="auto">`, async () => {
+  const name = $('nName').value.trim(); if (!name) return true;
+  const j = await api('save_template', { template:{ ...editorVals(), name } }); curTpl = j.id; await load(true);
+});
+$('tplDef').onclick = async () => { await api('set_default', { id:curTpl }); load(true); };
+$('tplDel').onclick = () => { const x = templates.find(y => y.id === curTpl); if (!x) return; if (x.is_default) return toast(t('cantDel'));
+  dialog(t('tplDel'), `<p>${t('delTplAsk', esc(x.name))}</p>`, async () => { await api('delete_template', { id:curTpl }); curTpl = null; await load(true); }); };
+$('assignBtn').onclick = async () => {
+  const ids = [...document.querySelectorAll('.sel:checked')].map(c => c.value); if (!ids.length) return toast(t('noneSel'));
+  const tid = $('assignSel').value, d = defTpl();
+  await api('assign_template', { ids, template_id: tid === d.id ? null : tid }); toast(t('assigned', ids.length)); load();
 };
-for (const k of Object.keys(defaults)) { $(k).value = store.get('std7_' + k, defaults[k]); $(k).oninput = () => store.set('std7_' + k, $(k).value); }
 
 
 
@@ -284,7 +326,7 @@ ${sign ? `<tr><td align="center" style="padding:30px 24px 44px;font-family:${ser
 </td></tr></table></body></html>`;
 }
 function updatePreview() {
-  const g = guests[0] || { name:'Cohen Family', token:'example' };
+  const g = guests.find(x => tplOf(x).id === curTpl) || guests[0] || { name:'Cohen Family', token:'example' };
   $('mailPrev').srcdoc = mailHtml($('emsg').value.replace(/\{name\}/g, who(g)), link(g));
 }
 $('emsg').addEventListener('input', updatePreview);
@@ -308,7 +350,11 @@ function demoData() {
 }
 async function api(action, data = {}) {
   if (DEMO) {
-    if (action === 'list') return { guests, sender:'gmail:dvirandleslie@gmail.com' };
+    if (action === 'list') return { guests, templates, sender:'gmail:dvirandleslie@gmail.com' };
+    if (action === 'save_template') { const x = data.template; if (x.id) { Object.assign(templates.find(y => y.id === x.id), x); return { id:x.id } } const id = 't' + Date.now(); templates.push({ ...x, id, is_default:false }); return { id } }
+    if (action === 'delete_template') { templates = templates.filter(y => y.id !== data.id); guests.forEach(g => { if (g.template_id === data.id) g.template_id = null }); return { ok:true } }
+    if (action === 'set_default') { templates.forEach(y => y.is_default = y.id === data.id); return { ok:true } }
+    if (action === 'assign_template') { guests.forEach(g => { if (data.ids.includes(g.id)) g.template_id = data.template_id }); return { ok:true } }
     if (action === 'add') { data.guests.forEach((g, i) => guests.push({ id:'n'+Date.now()+i, token:Math.random().toString(36).slice(2,12), open_count:0, max_progress:0, created_at:new Date().toISOString(), ...g, lang:/^he|עב/i.test(g.lang||'') ? 'he' : 'en' })); return { added:data.guests.length } }
     const g = guests.find(x => x.id === data.id);
     if (action === 'update') Object.assign(g, data.fields);
@@ -355,14 +401,14 @@ function render() {
 
   const q = $('q').value.trim().toLowerCase(), fs = $('fSide').value, fg = $('fGrp').value;
   const list = guests.filter(g => (filter === 'all' || status(g) === filter) && (!q || (g.name + ' ' + (g.invite_name||'')).toLowerCase().includes(q))
-                               && (!fs || sideLabel(g.side) === fs) && (!fg || g.grp === fg));
+                               && (!fs || sideLabel(g.side) === fs) && (!fg || g.grp === fg) && (!$('fTpl').value || tplOf(g).id === $('fTpl').value));
   $('rows').innerHTML = list.map(g => {
     const s = status(g), [, bgc, fg2] = ST[s], pct = Math.round((g.max_progress || 0) * 100), he = g.lang === 'he';
     const sent = [g.email_sent_at ? `${t('emailed')} ${fmt(g.email_sent_at)}` : '', g.wa_sent_at ? `${t('wa')} ${fmt(g.wa_sent_at)}` : '',
                   g.email_error ? `<span style="color:#b33" title="${esc(g.email_error)}">${t('mailErr')}</span>` : ''].filter(Boolean).join('<br>') || t('notSent');
-    const waText = $('wmsg').value.replace(/\{name\}/g, who(g)).replace(/\{link\}/g, link(g));
+    const waText = (tplOf(g).whatsapp || '').replace(/\{name\}/g, who(g)).replace(/\{link\}/g, link(g));
     const wa = g.phone ? `<a class="btn sm wa" target="_blank" rel="noopener" data-a="wa" href="https://wa.me/${(g.phone||'').replace(/[^\d]/g,'')}?text=${encodeURIComponent(waText)}">${t('wa')}</a>` : '';
-    const chips = [sideLabel(g.side), g.grp, g.party_size ? `${g.party_size} ${t('people')}` : ''].filter(Boolean).map(c => `<span class="chip">${esc(c)}</span>`).join('');
+    const chips = [g.template_id && !tplOf(g).is_default ? '✎ ' + tplOf(g).name : '', sideLabel(g.side), g.grp, g.party_size ? `${g.party_size} ${t('people')}` : ''].filter(Boolean).map(c => `<span class="chip">${esc(c)}</span>`).join('');
     return `<article class="g" data-id="${esc(g.id)}">
       <input type="checkbox" class="sel" value="${esc(g.id)}" aria-label="${esc(g.name)}">
       <div><div class="nm">${esc(g.name)}</div>${g.invite_name && g.invite_name !== g.name ? `<div class="dear" dir="auto">Dear ${esc(g.invite_name)}</div>` : ''}
@@ -378,8 +424,8 @@ function render() {
 }
 let senderText = '';
 function setSender() { if (senderText) $('sender').innerHTML = senderText === 'none' ? t('noSender') : t('from') + '<bdi dir="ltr">' + esc(senderText) + '</bdi>'; }
-async function load() {
-  try { const j = await api('list'); guests = j.guests; senderText = j.sender === 'none' ? 'none' : j.sender.replace(/^(gmail|resend):/, ''); setSender(); render(); updatePreview(); }
+async function load(keepEditor) {
+  try { const j = await api('list'); guests = j.guests; templates = j.templates || []; fillTplLists(); if (keepEditor !== false && (!dirty || keepEditor === true)) showTpl(); senderText = j.sender === 'none' ? 'none' : j.sender.replace(/^(gmail|resend):/, ''); setSender(); render(); updatePreview(); }
   catch (e) { toast(e.message) }
 }
 
@@ -395,10 +441,11 @@ function guestForm(g = {}) {
       <div><label>${t('f_side')}</label><input type="text" id="eSide" list="sideList" value="${v('side')}"></div>
       <div><label>${t('f_grp')}</label><input type="text" id="eGrp" value="${v('grp')}"></div></div>
     <datalist id="sideList"><option value="Bride"><option value="Groom"></datalist>
+    <label>${t('f_tpl')}</label><select id="eTpl">${templates.map(x => `<option value="${esc(x.id)}" ${tplOf(g).id === x.id ? 'selected' : ''}>${esc(tplLabel(x))}</option>`).join('')}</select>
     <label>${t('f_note')}</label><input type="text" id="eNote" value="${v('note')}">`;
 }
 const formVals = () => ({ name:$('eName').value.trim(), invite_name:$('eInvite').value.trim(), email:$('eMail').value.trim(), phone:$('ePhone').value.trim(),
-  lang:$('eLang').value, party_size:$('eParty').value, side:$('eSide').value.trim(), grp:$('eGrp').value.trim(), note:$('eNote').value.trim() });
+  lang:$('eLang').value, party_size:$('eParty').value, side:$('eSide').value.trim(), grp:$('eGrp').value.trim(), note:$('eNote').value.trim(), template_id: $('eTpl').value === defTpl().id ? '' : $('eTpl').value });
 async function act(a, id) {
   const g = guests.find(x => x.id === id); if (!g) return;
   if (a === 'copy') { try { await navigator.clipboard.writeText(link(g)); toast(t('copied', g.name)); } catch (err) { toast(link(g)); } }
@@ -410,13 +457,18 @@ async function act(a, id) {
 /* ---------- Excel upload ---------- */
 const HEAD = { name:/^(name|שם|guest|guest name|שם האורח)$/i, invite_name:/^(invitation name|invite name|invite|dear|שם בהזמנה|שם להזמנה|פנייה)$/i,
   email:/^(e-?mail|אימייל|מייל|דוא"?ל)$/i, phone:/^(phone|mobile|whatsapp|טלפון|נייד|וואטסאפ)$/i, lang:/^(language|lang|שפה)$/i,
-  side:/^(side|צד)$/i, grp:/^(group|קבוצה)$/i, party_size:/^(guests|party|party size|#|count|מספר|מספר אורחים|כמות)$/i, note:/^(notes?|הערות?)$/i };
+  side:/^(side|צד)$/i, grp:/^(group|קבוצה)$/i, party_size:/^(guests|party|party size|#|count|מספר|מספר אורחים|כמות)$/i, note:/^(notes?|הערות?)$/i, wording:/^(wording|template|נוסח)$/i };
 function mapRows(rows) {
   if (!rows.length) return [];
   const cols = Object.keys(rows[0]); const map = {};
   for (const c of cols) for (const [k, re] of Object.entries(HEAD)) if (!map[k] && re.test(String(c).trim())) map[k] = c;
   if (!map.name) map.name = cols[0];
-  return rows.map(r => { const o = {}; for (const [k, c] of Object.entries(map)) o[k] = String(r[c] ?? '').trim(); return o; }).filter(o => o.name);
+  const miss = new Set();
+  const out = rows.map(r => { const o = {}; for (const [k, c] of Object.entries(map)) o[k] = String(r[c] ?? '').trim();
+    if (o.wording) { const x = templates.find(y => y.name.trim().toLowerCase() === o.wording.toLowerCase()); if (x && !x.is_default) o.template_id = x.id; else if (!x) miss.add(o.wording); }
+    delete o.wording; return o; }).filter(o => o.name);
+  if (miss.size) toast(t('unknownTpl', [...miss].join(', ')));
+  return out;
 }
 function showStaged() {
   if (!staged.length) { $('preview').innerHTML = `<p class="muted" style="color:#b33">${t('noRows')}</p>`; return; }
@@ -449,7 +501,7 @@ $('addBtn').onclick = async () => {
 };
 
 /* ---------- sending ---------- */
-async function sendEmails(ids) {
+async function sendEmails(ids, extra = {}) {
   ids = ids.filter(id => (guests.find(g => g.id === id) || {}).email);
   if (!ids.length) return toast(t('noEmails'));
   dialog(t('sendTitle'), `<p>${t('sendAsk', ids.length)}</p>`, async () => {
@@ -457,7 +509,7 @@ async function sendEmails(ids) {
     for (let i = 0; i < ids.length; i += 5) {
       $('sendMsg').textContent = `${t('sending')} ${i}/${ids.length}`;
       try {
-        const j = await api('send_email', { ids:ids.slice(i, i + 5), site_url:SITE, subject:$('subj').value, message:$('emsg').value });
+        const j = await api('send_email', { ids:ids.slice(i, i + 5), site_url:SITE, ...extra });
         j.results.forEach(r => r.ok ? ok++ : bad++);
       } catch (e) { bad += Math.min(5, ids.length - i); toast(e.message); }
     }
@@ -470,11 +522,11 @@ $('testMe').onclick = () => dialog(t('testTitle'), `<label>${t('testAsk')}</labe
   const email = $('tMail').value.trim(); if (!email) return true;
   let g = guests.find(x => x.name === t('test') && x.email === email);
   if (!g) { await api('add', { guests:[{ name:t('test'), email, lang:L }] }); await load(); g = guests.find(x => x.name === t('test') && x.email === email); }
-  setTimeout(() => sendEmails([g.id]), 50);
+  setTimeout(() => sendEmails([g.id], { override:{ subject:$('subj').value, email:$('emsg').value } }), 50);
 });
 
 /* ---------- misc ---------- */
-$('q').oninput = render; $('fSide').onchange = render; $('fGrp').onchange = render;
+$('q').oninput = render; $('fSide').onchange = render; $('fGrp').onchange = render; $('fTpl').onchange = render;
 $('all').onchange = (e) => document.querySelectorAll('.sel').forEach(c => c.checked = e.target.checked);
 $('refresh').onclick = load;
 $('export').onclick = () => {
@@ -493,7 +545,9 @@ $('key').onkeydown = (e) => { if (e.key === 'Enter') $('loginBtn').click(); };
 function start() { $('login').style.display = 'none'; load(); clearInterval(timer); timer = setInterval(load, 30000); }
 $('q').value = '';
 applyLang(); updatePreview();
-if (DEMO) { guests = demoData(); $('demoTag').hidden = false; $('logout').hidden = true; start(); }
+if (DEMO) { templates = [{ id:'t1', name:'General', is_default:true, subject:'Save the Date · Dvir & Leslie', email:"Dear {name},\n\nWe're so happy to share that we're getting married!\nHaving you there with us would make our day complete.\n\nPlease save the date!\n\nWith love,\nDvir & Leslie", whatsapp:"Dear {name},\n\nPlease save the date!\n{link}" },
+  { id:'t2', name:"Parents' friends", is_default:false, subject:'Save the Date · Dvir & Leslie', email:"Dear {name},\n\nWe're so happy to share that our daughter Dvir\nis getting married to Leslie Dadouch!\nHaving you there with us would make the day complete.\n\nPlease save the date!\n\nWith love,\nOsnat & Shay Porat", whatsapp:"Dear {name},\n\nPlease save the date!\n{link}" }];
+  guests = demoData(); guests[1].template_id = 't2'; guests[5].template_id = 't2'; fillTplLists(); showTpl(); $('demoTag').hidden = false; $('logout').hidden = true; start(); }
 else if (KEY) api('list').then(start).catch(() => {});
 }
 </script>
