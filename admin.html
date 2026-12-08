@@ -169,7 +169,9 @@ if (location.protocol === 'http:' && !/^(localhost|127\.)/.test(location.hostnam
   <img src="seal.png" alt="">
   <h2 data-t="loginTitle">Invitations</h2>
   <p class="muted" data-t="loginHint">Control panel password (ADMIN_KEY)</p>
-  <input type="password" id="key" data-tp="pw" placeholder="Password">
+  <div style="position:relative"><input type="password" id="key" data-tp="pw" placeholder="Password" style="padding-inline-end:48px">
+    <button type="button" id="eye" aria-label="Show password" style="position:absolute;inset-inline-end:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;background:none;cursor:pointer;color:var(--soft);display:grid;place-items:center">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path id="eyeSlash" d="M4 4l16 16" style="display:none"/></svg></button></div>
   <p><button class="btn gold" id="loginBtn" style="width:100%;justify-content:center" data-t="login">Log in</button></p>
   <p id="loginErr" style="color:#b33;min-height:1.2em;margin:0"></p>
 </div></div>
@@ -252,14 +254,14 @@ function status(g) {
 
 /* ---------- message wording ---------- */
 const defaults = {
-  subj: 'Save the Date – Dvir & Leslie',
-  emsg: 'Dear {name},\n\nWith joy in our hearts, we would love for you to save the date for our wedding.\nPress play below to open your invitation.\n\nDvir & Leslie',
+  subj: 'Save the Date · Dvir & Leslie',
+  emsg: 'Dear {name},\n\nA little envelope is waiting for you, sealed with love.\nOpen it with the sound on to see our news.\n\nWith love,\nDvir & Leslie',
   wmsg: 'Dear {name} 💛\nDvir & Leslie are getting married! Please save the date – open your personal invitation (with sound 🎶):\n{link}',
   subj_he: 'שמרו את התאריך – דביר ולסלי',
-  emsg_he: '{name} היקרים,\n\nבשמחה גדולה אנחנו מבקשים שתשמרו את התאריך לחתונה שלנו.\nלחצו על התמונה כדי לפתוח את ההזמנה.\n\nדביר ולסלי',
+  emsg_he: '{name} היקרים,\n\nמעטפה קטנה מחכה לכם, חתומה באהבה.\nפתחו אותה עם סאונד כדי לראות את החדשות שלנו.\n\nבאהבה,\nדביר ולסלי',
   wmsg_he: '{name} היקרים 💛\nדביר ולסלי מתחתנים! שמרו את התאריך – ההזמנה האישית שלכם (עם סאונד 🎶):\n{link}'
 };
-for (const k of Object.keys(defaults)) { $(k).value = store.get('std_' + k, defaults[k]); $(k).oninput = () => store.set('std_' + k, $(k).value); }
+for (const k of Object.keys(defaults)) { $(k).value = store.get('std2_' + k, defaults[k]); $(k).oninput = () => store.set('std2_' + k, $(k).value); }
 document.querySelectorAll('[data-ml]').forEach(b => b.onclick = () => {
   document.querySelectorAll('[data-ml]').forEach(x => x.classList.toggle('on', x === b));
   $('ml-en').hidden = b.dataset.ml !== 'en'; $('ml-he').hidden = b.dataset.ml !== 'he';
@@ -464,6 +466,7 @@ $('export').onclick = () => {
 function logout() { store.set('stdKey', ''); KEY = ''; $('login').style.display = 'grid'; clearInterval(timer); }
 $('logout').onclick = logout;
 $('loginBtn').onclick = async () => { KEY = $('key').value.trim(); try { await api('list'); store.set('stdKey', KEY); start(); } catch (e) { $('loginErr').textContent = e.message } };
+$('eye').onclick = () => { const k = $('key'), show = k.type === 'password'; k.type = show ? 'text' : 'password'; $('eyeSlash').style.display = show ? '' : 'none'; k.focus(); };
 $('key').onkeydown = (e) => { if (e.key === 'Enter') $('loginBtn').click(); };
 function start() { $('login').style.display = 'none'; load(); clearInterval(timer); timer = setInterval(load, 30000); }
 applyLang();
