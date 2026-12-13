@@ -121,7 +121,7 @@ if (location.protocol === 'http:' && !/^(localhost|127\.)/.test(location.hostnam
   const device = (/iPhone|iPad|Android|Mobile/i.test(navigator.userAgent) ? 'mobile' : 'desktop') + '-' + mode;
 
   function setMode(m) {
-    mode = m; v.src = m + '.mp4?v=2';
+    mode = m; v.src = m + '.mp4?v=3';
     document.getElementById('bg').style.backgroundImage = `url(${m}_first.jpg)`;
     document.querySelectorAll('#preview button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
   }
